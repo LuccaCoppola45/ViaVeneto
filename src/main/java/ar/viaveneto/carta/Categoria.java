@@ -24,8 +24,20 @@ public class Categoria {
 	@Column(nullable = false)
 	private int orden;
 
+	/** Si sus platos se pueden pedir en media porción (al 70% del precio). */
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
+	private boolean mediaPorcion;
+
 	public Categoria(String nombre, int orden) {
 		this.nombre = nombre;
+		this.orden = orden;
+	}
+
+	void permitirMediaPorcion(boolean permitir) {
+		this.mediaPorcion = permitir;
+	}
+
+	void ubicarEn(int orden) {
 		this.orden = orden;
 	}
 }

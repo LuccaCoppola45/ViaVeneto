@@ -26,7 +26,14 @@ public final class CartaDtos {
 		}
 	}
 
-	public record CategoriaVista(Long id, String nombre, int orden, List<ProductoVista> productos) {
+	public record CategoriaVista(Long id, String nombre, int orden, boolean mediaPorcion, List<ProductoVista> productos) {
+	}
+
+	public record AjusteCategoria(boolean mediaPorcion) {
+	}
+
+	/** -1 para subirla un lugar, +1 para bajarla. */
+	public record MoverCategoria(int direccion) {
 	}
 
 	public record ProductoForm(

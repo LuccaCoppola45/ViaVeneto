@@ -38,6 +38,16 @@ public class CartaController {
 		return cartaService.crearCategoria(form);
 	}
 
+	@PutMapping("/categorias/{id}")
+	public void ajustarCategoria(@PathVariable Long id, @RequestBody CartaDtos.AjusteCategoria ajuste) {
+		cartaService.ajustarCategoria(id, ajuste);
+	}
+
+	@PostMapping("/categorias/{id}/mover")
+	public void moverCategoria(@PathVariable Long id, @RequestBody CartaDtos.MoverCategoria mover) {
+		cartaService.moverCategoria(id, mover.direccion());
+	}
+
 	@PostMapping("/productos")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ProductoVista crearProducto(@Valid @RequestBody ProductoForm form) {

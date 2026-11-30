@@ -85,8 +85,8 @@ export class Api {
     this.pedir(this.http.put<PedidoDetalle>(`/api/pedidos/${pedidoId}/atiende`, { usuarioId }));
 
   pedido = (id: number) => this.pedir(this.http.get<PedidoDetalle>(`/api/pedidos/${id}`));
-  agregarItem = (pedidoId: number, productoId: number, cantidad = 1) =>
-    this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/items`, { productoId, cantidad }));
+  agregarItem = (pedidoId: number, productoId: number, cantidad = 1, media = false) =>
+    this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/items`, { productoId, cantidad, media }));
   cambiarCantidad = (pedidoId: number, itemId: number, cantidad: number) =>
     this.pedir(this.http.put<PedidoDetalle>(`/api/pedidos/${pedidoId}/items/${itemId}`, { cantidad }));
   ponerNota = (pedidoId: number, itemId: number, nota: string, soloUna: boolean) =>
@@ -120,6 +120,10 @@ export class Api {
 
   cerrarPedido = (pedidoId: number) => this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/cerrar`, {}));
 
+  ajustarCategoria = (id: number, mediaPorcion: boolean) =>
+    this.pedir(this.http.put<void>(`/api/carta/categorias/${id}`, { mediaPorcion }));
+  moverCategoria = (id: number, direccion: -1 | 1) =>
+    this.pedir(this.http.post<void>(`/api/carta/categorias/${id}/mover`, { direccion }));
   carta = (soloActivos = true) => this.pedir(this.http.get<Categoria[]>('/api/carta', { params: { soloActivos } }));
   crearCategoria = (nombre: string) => this.pedir(this.http.post<Categoria>('/api/carta/categorias', { nombre }));
   crearProducto = (form: ProductoForm) => this.pedir(this.http.post<Producto>('/api/carta/productos', form));

@@ -68,6 +68,22 @@ export class Ajustes {
     });
   }
 
+  protected async cambiarMediaPorcion(categoria: Categoria, permitir: boolean) {
+    await this.hacer(async () => {
+      await this.api.ajustarCategoria(categoria.id, permitir);
+      this.avisos.ok(permitir ? `${categoria.nombre}: se puede pedir media porción` : `${categoria.nombre}: sin media porción`);
+      await this.cargar();
+    });
+  }
+
+  /** Cambia el orden en que aparecen las categorías al cargar un pedido. */
+  protected async moverCategoria(categoria: Categoria, direccion: -1 | 1) {
+    await this.hacer(async () => {
+      await this.api.moverCategoria(categoria.id, direccion);
+      await this.cargar();
+    });
+  }
+
   protected async agregarCategoria() {
     if (!this.nuevaCategoria.trim()) return;
     await this.hacer(async () => {

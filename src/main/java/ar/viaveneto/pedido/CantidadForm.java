@@ -16,7 +16,13 @@ public final class CantidadForm {
 	public record AgregarItem(
 			@NotNull(message = "Elegí un producto.") Long productoId,
 			@Min(value = 1, message = "La cantidad tiene que ser 1 o más.")
-			@Max(value = Pedido.MAXIMO_POR_ITEM, message = "Máximo 99 unidades por producto.") int cantidad) {
+			@Max(value = Pedido.MAXIMO_POR_ITEM, message = "Máximo 99 unidades por producto.") int cantidad,
+			/** Media porción (o pizza chica): sale el 70%. */
+			boolean media) {
+
+		public AgregarItem(Long productoId, int cantidad) {
+			this(productoId, cantidad, false);
+		}
 	}
 
 	public record CambiarCantidad(

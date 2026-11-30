@@ -51,6 +51,7 @@
       </div>
       <div class="productos">
         @for (producto of categoriaElegida()?.productos; track producto.id) {
+          <div class="producto-caja">
           <button class="producto" [class.agotado]="producto.disponible === 0" [disabled]="!abierto() || producto.disponible === 0"
                   (click)="agregar(producto)">
             <span class="nombre">{{ producto.nombre }}</span>
@@ -64,6 +65,13 @@
               <span class="badge" aria-label="ya cargados">{{ cantidad }}</span>
             }
           </button>
+          @if (categoriaElegida()?.mediaPorcion) {
+            <button class="media" [disabled]="!abierto() || producto.disponible === 0" (click)="agregar(producto, true)"
+                    [attr.aria-label]="'Media porción de ' + producto.nombre">
+              ½ · {{ precioMedia(producto) | plata }}
+            </button>
+          }
+          </div>
         } @empty {
           <p class="cargando">No hay productos cargados en la carta.</p>
         }

@@ -2,6 +2,8 @@ package ar.viaveneto.pedido;
 
 import java.math.BigDecimal;
 
+import ar.viaveneto.comun.Plata;
+
 import ar.viaveneto.carta.Producto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,6 +22,8 @@ import lombok.NoArgsConstructor;
 public class ItemPedido {
 
 	public static final int LARGO_NOTA = 80;
+	/** La media porción (o la pizza chica) sale el 70% del precio. */
+	public static final int PORCENTAJE_MEDIA = 70;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,22 +45,31 @@ public class ItemPedido {
 	@Column(nullable = false)
 	private int cantidad;
 
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
+	private boolean media;
+
 	/** Pedido especial para la cocina: "sin cebolla", "jugosa"… */
 	@Column(length = LARGO_NOTA)
 	private String nota;
 
-	ItemPedido(Pedido pedido, Producto producto, int cantidad) {
+	ItemPedido(Pedido pedido, Producto producto, int cantidad, boolean media) {
 		this.pedido = pedido;
 		this.producto = producto;
-		this.nombre = producto.getNombre();
-		this.precioUnitario = producto.getPrecio();
+		this.media = media;
+		this.nombre = media ? recortar("½ " + producto.getNombre()) : producto.getNombre();
+		this.precioUnitario = media ? Plata.porcentaje(producto.getPrecio(), PORCENTAJE_MEDIA) : producto.getPrecio();
 		this.cantidad = cantidad;
+	}
+
+	private static String recortar(String nombre) {
+		return nombre.length() <= 80 ? nombre : nombre.substring(0, 80);
 	}
 
 	/** Una línea nueva igual a otra (mismo precio) pero con su propia nota. */
 	ItemPedido(ItemPedido original, int cantidad, String nota) {
 		this.pedido = original.pedido;
 		this.producto = original.producto;
+		this.media = original.media;
 		this.nombre = original.nombre;
 		this.precioUnitario = original.precioUnitario;
 		this.cantidad = cantidad;
@@ -64,7 +77,7 @@ public class ItemPedido {
 	}
 
 	boolean esDelMismoProducto(ItemPedido otro) {
-		return producto.getId().equals(otro.producto.getId());
+		return producto.getId().equals(otro.producto.getId()) && media == otro.media;
 	}
 
 	boolean tieneNota(String otra) {

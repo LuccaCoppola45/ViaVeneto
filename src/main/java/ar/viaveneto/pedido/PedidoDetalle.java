@@ -31,7 +31,7 @@ public record PedidoDetalle(
 		boolean facturado) {
 
 	public record Item(Long id, Long productoId, String nombre, String nota, BigDecimal precioUnitario, int cantidad,
-			BigDecimal subtotal) {
+			BigDecimal subtotal, boolean media) {
 	}
 
 	public record PagoVista(Long id, MedioPago medio, BigDecimal monto, BigDecimal propina, BigDecimal recibido,
@@ -41,7 +41,7 @@ public record PedidoDetalle(
 	static PedidoDetalle de(Pedido pedido) {
 		List<Item> items = pedido.getItems().stream()
 				.map(i -> new Item(i.getId(), i.getProducto().getId(), i.getNombre(), i.getNota(), i.getPrecioUnitario(),
-						i.getCantidad(), i.subtotal()))
+						i.getCantidad(), i.subtotal(), i.isMedia()))
 				.toList();
 		List<PagoVista> pagos = pedido.getPagos().stream()
 				.map(p -> new PagoVista(p.getId(), p.getMedio(), p.getMonto(), p.getPropina(), p.getRecibido(), p.vuelto(),

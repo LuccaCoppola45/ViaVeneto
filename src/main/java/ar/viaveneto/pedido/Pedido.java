@@ -148,15 +148,20 @@ public class Pedido {
 		};
 	}
 
-	/** Si el producto ya estaba cargado (sin nota) suma unidades en la misma línea. */
 	public void agregar(Producto producto, int unidades) {
+		agregar(producto, unidades, false);
+	}
+
+	/** Si el producto ya estaba cargado igual (entero o media, sin nota) suma unidades en la misma línea. */
+	public void agregar(Producto producto, int unidades, boolean media) {
 		verificarAbierto();
 		items.stream()
-				.filter(item -> item.getProducto().getId().equals(producto.getId()) && item.getNota() == null)
+				.filter(item -> item.getProducto().getId().equals(producto.getId()) && item.isMedia() == media
+						&& item.getNota() == null)
 				.findFirst()
 				.ifPresentOrElse(
 						item -> item.cambiarCantidad(limitar(item.getCantidad() + unidades)),
-						() -> items.add(new ItemPedido(this, producto, limitar(unidades))));
+						() -> items.add(new ItemPedido(this, producto, limitar(unidades), media)));
 	}
 
 	/**

@@ -30,6 +30,8 @@ export type ItemPedido = {
   precioUnitario: number;
   cantidad: number;
   subtotal: number;
+  /** Media porción (el nombre ya viene con "½"). */
+  media: boolean;
 };
 
 export type MedioPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'RAPPI';
@@ -147,6 +149,8 @@ export type Categoria = {
   id: number;
   nombre: string;
   orden: number;
+  /** Sus platos se pueden pedir en media porción (al 70%). */
+  mediaPorcion: boolean;
   productos: Producto[];
 };
 

@@ -210,3 +210,8 @@ input, select {
   body { background: #fff; }
   main { padding: 0; max-width: none; }
 }
+
+/* Pedido: cada producto con su botón de media porción abajo (si la categoría lo permite) */
+.producto-caja { display: flex; flex-direction: column; gap: 6px; }
+.producto-caja > .producto { flex: 1; }
+.producto-caja > button.media { min-height: 48px; font-weight: 800; font-variant-numeric: tabular-nums; }

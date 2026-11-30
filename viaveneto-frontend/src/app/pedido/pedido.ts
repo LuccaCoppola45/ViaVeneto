@@ -67,8 +67,13 @@ export class PedidoPagina implements OnInit {
     return this.cantidadPorProducto().get(producto.id) ?? 0;
   }
 
-  protected agregar(producto: Producto) {
-    this.modificar(() => this.api.agregarItem(this.id(), producto.id));
+  protected agregar(producto: Producto, media = false) {
+    this.modificar(() => this.api.agregarItem(this.id(), producto.id, 1, media));
+  }
+
+  /** La media porción sale el 70% (igual que calcula el sistema). */
+  protected precioMedia(producto: Producto) {
+    return Math.round(producto.precio * 0.7);
   }
 
   protected cambiar(item: ItemPedido, diferencia: number) {

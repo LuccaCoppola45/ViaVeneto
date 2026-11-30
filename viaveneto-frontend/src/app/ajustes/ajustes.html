@@ -26,8 +26,17 @@
   </div>
 </section>
 
-@for (categoria of productosPorCategoria(); track categoria.id) {
-  <h2>{{ categoria.nombre }}</h2>
+@for (categoria of productosPorCategoria(); track categoria.id; let primera = $first, ultima = $last) {
+  <div class="cabecera-categoria">
+    <h2>{{ categoria.nombre }}</h2>
+    <label class="check">
+      <input type="checkbox" [checked]="categoria.mediaPorcion" [disabled]="guardando()"
+             (change)="cambiarMediaPorcion(categoria, $any($event.target).checked)" />
+      Media porción (70%)
+    </label>
+    <button [disabled]="primera || guardando()" (click)="moverCategoria(categoria, -1)" [attr.aria-label]="'Subir ' + categoria.nombre">▲</button>
+    <button [disabled]="ultima || guardando()" (click)="moverCategoria(categoria, 1)" [attr.aria-label]="'Bajar ' + categoria.nombre">▼</button>
+  </div>
   <div class="lista">
     @for (producto of categoria.editables; track producto.id) {
       <div class="producto tarjeta" [class.inactivo]="!producto.activo">

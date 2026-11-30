@@ -37,7 +37,7 @@ public class CartaService {
 				.collect(Collectors.groupingBy(ProductoVista::categoriaId));
 
 		return categorias.findAllByOrderByOrdenAscNombreAsc().stream()
-				.map(c -> new CategoriaVista(c.getId(), c.getNombre(), c.getOrden(),
+				.map(c -> new CategoriaVista(c.getId(), c.getNombre(), c.getOrden(), c.isMediaPorcion(),
 						productosPorCategoria.getOrDefault(c.getId(), List.of())))
 				.filter(c -> !soloActivos || !c.productos().isEmpty())
 				.toList();
@@ -52,7 +52,26 @@ public class CartaService {
 		}
 		int orden = (int) categorias.count() + 1;
 		Categoria categoria = categorias.save(new Categoria(nombre, orden));
-		return new CategoriaVista(categoria.getId(), categoria.getNombre(), categoria.getOrden(), List.of());
+		return new CategoriaVista(categoria.getId(), categoria.getNombre(), categoria.getOrden(), false, List.of());
+	}
+
+	@Transactional
+	public void ajustarCategoria(Long id, CartaDtos.AjusteCategoria ajuste) {
+		buscarCategoria(id).permitirMediaPorcion(ajuste.mediaPorcion());
+	}
+
+	/** Sube o baja la categoría un lugar en la pantalla de pedidos. */
+	@Transactional
+	public void moverCategoria(Long id, int direccion) {
+		List<Categoria> enOrden = new java.util.ArrayList<>(categorias.findAllByOrderByOrdenAscNombreAsc());
+		int desde = enOrden.indexOf(buscarCategoria(id));
+		int hasta = desde + Integer.signum(direccion);
+		if (direccion != 0 && hasta >= 0 && hasta < enOrden.size()) {
+			java.util.Collections.swap(enOrden, desde, hasta);
+		}
+		for (int i = 0; i < enOrden.size(); i++) {
+			enOrden.get(i).ubicarEn(i + 1);
+		}
 	}
 
 	@Transactional
