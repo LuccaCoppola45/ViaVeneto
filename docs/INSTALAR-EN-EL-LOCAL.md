@@ -55,9 +55,27 @@ Todos los días a las 4 de la mañana (o al prender la PC, si estaba apagada) se
 Para que las copias sobrevivan si se rompe la PC, conviene que vayan a la nube: instalar Google Drive
 para escritorio y cambiar la carpeta de copias a una carpeta de Drive (pedírselo a Lucca).
 
-## Actualizar a una versión nueva
+## Actualizaciones (solas)
 
-Extraer el zip nuevo y volver a hacer doble clic en **INSTALAR.cmd**. Los datos no se tocan.
+Cada cambio que Lucca sube a GitHub se publica como una versión nueva (v1, v2, v3...) en la sección
+*Releases* del repo. La PC del local:
+
+- **Se actualiza sola todos los días a las 5 de la mañana.** Si la PC estaba apagada a esa hora, no lo
+  hace después (para no reiniciar el sistema en pleno servicio): espera al otro día.
+- **Para actualizar en el momento:** doble clic en **"Actualizar Via Veneto"** en el escritorio
+  (Windows pide permiso: **Sí**). Muestra qué hace y dice si quedó actualizado. Tarda menos de un minuto,
+  y durante ese rato las tablets no andan: mejor hacerlo con el local tranquilo.
+
+Antes de cambiar el programa guarda una copia de la base en `C:\ViaVeneto\copias\antes-de-vX.mv.db`.
+Si la versión nueva no arranca, vuelve sola a la anterior. Todo queda anotado en
+`C:\ViaVeneto\logs\actualizaciones.log`.
+
+Si algún día el repo de GitHub pasa a ser privado, hay que volver a correr **INSTALAR.cmd**: pide una
+clave de GitHub de solo lectura (*Settings → Developer settings → Fine-grained tokens*, con permiso
+*Contents: Read-only* sobre el repo ViaVeneto) y la guarda en la PC.
+
+Para reinstalar desde cero también sirve el zip: está en cada versión de *Releases*
+(`ViaVeneto-local.zip`). Extraerlo y correr **INSTALAR.cmd**; los datos no se tocan.
 
 ## Si algo no anda
 
@@ -70,12 +88,11 @@ Extraer el zip nuevo y volver a hacer doble clic en **INSTALAR.cmd**. Los datos 
 
 Abrir PowerShell como administrador y correr `desinstalar.ps1`. Los datos quedan en `C:\ViaVeneto`.
 
-## Para Lucca: armar el zip
+## Para Lucca: cómo se arma cada versión
 
-Desde la Mac, en la carpeta del repo:
+No hace falta hacer nada: al pushear a `main`, GitHub Actions (`.github/workflows/version.yml`) corre
+los tests, arma el sistema y publica la versión en *Releases*. Si los tests fallan, no publica nada.
 
-```bash
-./windows/armar-paquete.sh
-```
-
-Deja `paquete/ViaVeneto-local.zip`.
+Para armar el zip a mano en la Mac (por ejemplo, sin internet): `./windows/armar-paquete.sh`. Deja
+`paquete/ViaVeneto-local.zip` con versión "local"; la PC se pasa a la última de GitHub en la próxima
+actualización.

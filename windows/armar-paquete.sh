@@ -18,8 +18,12 @@ echo "==> Armando el paquete"
 rm -rf paquete
 mkdir -p paquete/ViaVeneto
 cp "$(ls target/*.jar | grep -v -e '\.original$' -e '-plain\.jar$' | head -1)" paquete/ViaVeneto/ViaVeneto.jar
-cp windows/INSTALAR.cmd windows/instalar.ps1 windows/desinstalar.ps1 paquete/ViaVeneto/
+cp windows/INSTALAR.cmd windows/instalar.ps1 windows/desinstalar.ps1 \
+   windows/ACTUALIZAR.cmd windows/actualizar.ps1 paquete/ViaVeneto/
 cp docs/INSTALAR-EN-EL-LOCAL.md paquete/ViaVeneto/LEEME.md
+# GitHub pone el número de versión (v12, v13...). Armado a mano queda "local" y la PC
+# se pasa sola a la última versión publicada en la próxima actualización.
+printf '%s' "${VIAVENETO_VERSION:-local}" > paquete/ViaVeneto/version.txt
 (cd paquete && rm -f ViaVeneto-local.zip && zip -qr ViaVeneto-local.zip ViaVeneto)
 
 echo "Listo: paquete/ViaVeneto-local.zip"

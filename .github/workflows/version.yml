@@ -1,0 +1,53 @@
+# Cada cambio que llega a main se compila, se prueba y se publica como una versión nueva
+# en Releases. La PC del local la baja sola a la madrugada (windows/actualizar.ps1).
+name: Versión para el local
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-para-el-local
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: viaveneto-frontend/package-lock.json
+
+      - name: Tests del backend
+        run: ./mvnw -B -q test
+
+      - name: Armar el sistema
+        run: ./windows/armar-paquete.sh
+        env:
+          VIAVENETO_VERSION: v${{ github.run_number }}
+
+      - name: Publicar la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTAS: ${{ github.event.head_commit.message }}
+        run: |
+          gh release create "v${{ github.run_number }}" \
+            paquete/ViaVeneto/ViaVeneto.jar \
+            paquete/ViaVeneto-local.zip \
+            --title "Versión ${{ github.run_number }}" \
+            --notes "${NOTAS:-Versión armada a mano}" \
+            --target "${{ github.sha }}"
