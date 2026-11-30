@@ -8,3 +8,4 @@ dist/
 .vscode/
 *.iml
 src/main/resources/static/
+paquete/

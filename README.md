@@ -28,6 +28,11 @@ Para probar desde una tablet en la misma red: `npm start -- --port 4300 --host 0
 ./mvnw test
 ```
 
-## Producción (Render)
+## En la PC del local (Windows)
+
+Es la forma elegida para usarlo: corre en la PC de la caja con la base H2 en `C:\ViaVeneto\datos` y una copia diaria en `C:\ViaVeneto\copias`.
+`./windows/armar-paquete.sh` arma `paquete/ViaVeneto-local.zip`; los pasos para instalarlo están en [docs/INSTALAR-EN-EL-LOCAL.md](docs/INSTALAR-EN-EL-LOCAL.md).
+
+## Producción en la nube (Render, alternativa)
 
 El `Dockerfile` arma una sola imagen con el front adentro. Variables: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` (MySQL). Antes de publicarlo hay que sumar el login.

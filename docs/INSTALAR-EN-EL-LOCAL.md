@@ -1,0 +1,81 @@
+# Instalar Via Veneto en la PC del local
+
+El sistema corre en la PC de la caja (Windows), que queda siempre prendida. Las tablets y celulares
+entran por el wifi del local. No hace falta internet para usarlo.
+
+## Instalar (una sola vez)
+
+1. Copiar `ViaVeneto-local.zip` a la PC (pendrive, mail, Drive).
+2. Clic derecho en el zip → **Extraer todo**.
+3. Entrar a la carpeta y hacer doble clic en **INSTALAR.cmd**. Windows pregunta si permitís cambios: **Sí**.
+4. Esperar. Si no tiene Java, lo instala solo (unos minutos). Al final aparece en verde:
+   - `En esta PC: http://localhost:8081` (y queda un acceso directo "Via Veneto" en el escritorio).
+   - `En tablets: http://192.168.X.X:8081` → anotar esa dirección.
+5. Abrir el acceso directo y crear la primera persona con su PIN.
+6. En cada tablet/celular: abrir Chrome, entrar a la dirección de las tablets y agregarla a la pantalla
+   de inicio (menú ⋮ → "Agregar a pantalla principal").
+
+El instalador además:
+- deja el sistema arrancando solo cada vez que se prende la PC (aunque nadie inicie sesión);
+- abre el puerto 8081 en el firewall para las tablets;
+- evita que la PC se suspenda (si se suspende, las tablets dejan de andar).
+
+## Que la dirección de las tablets no cambie
+
+El router le puede cambiar la dirección a la PC (por ejemplo de `192.168.0.10` a `192.168.0.14`) y las
+tablets dejan de encontrarla. Para evitarlo hay que entrar al router y "reservar" la IP de la PC
+(se llama *reserva DHCP* o *IP fija*). Cada router es distinto: si no sabés cómo, se hace una vez y listo.
+
+## Verlo desde casa (Tailscale)
+
+Tailscale conecta la PC del local con tu celular o compu por internet, como si estuvieran en el mismo
+wifi. Solo entran los dispositivos que agregues a tu cuenta: el sistema no queda publicado en internet.
+Es gratis para uso personal.
+
+1. **En la PC del local:** bajar Tailscale de https://tailscale.com/download (Windows), instalarlo y
+   entrar con tu cuenta (por ejemplo, la de Google). Aparece un ícono al lado del reloj.
+2. **Que no se desconecte:** clic en el ícono de Tailscale → *Preferences* → activar
+   **Run unattended** (así sigue conectado aunque nadie inicie sesión en Windows después de un reinicio).
+3. **En tu celular o compu:** instalar Tailscale (App Store / Play Store / tailscale.com) y entrar con
+   **la misma cuenta**.
+4. **La dirección:** en la app de Tailscale, buscar la PC del local en la lista y copiar su dirección
+   (empieza con `100.`). Desde cualquier lado entrás a `http://100.x.x.x:8081` y te pide tu PIN como
+   siempre. Si Tailscale ya estaba instalado al correr INSTALAR.cmd, el instalador también la muestra
+   como "Desde afuera".
+
+Para ver el sistema tenés que tener Tailscale prendido en tu celular/compu, y la PC del local tiene que
+estar prendida y con internet. Si se corta internet en el local, ellos siguen trabajando normal; solo se
+corta tu acceso desde afuera hasta que vuelva.
+
+## Copias de seguridad
+
+Todos los días a las 4 de la mañana (o al prender la PC, si estaba apagada) se guarda una copia en
+`C:\ViaVeneto\copias\viaveneto-AAAA-MM-DD.zip`. Se guardan las últimas 30.
+
+Para que las copias sobrevivan si se rompe la PC, conviene que vayan a la nube: instalar Google Drive
+para escritorio y cambiar la carpeta de copias a una carpeta de Drive (pedírselo a Lucca).
+
+## Actualizar a una versión nueva
+
+Extraer el zip nuevo y volver a hacer doble clic en **INSTALAR.cmd**. Los datos no se tocan.
+
+## Si algo no anda
+
+- **Las tablets no entran pero en la PC sí:** revisar que estén en el mismo wifi y que la dirección no
+  haya cambiado (ver arriba).
+- **No anda ni en la PC:** reiniciar la PC. Si sigue, mandarle a Lucca el archivo
+  `C:\ViaVeneto\logs\viaveneto.log`.
+
+## Desinstalar
+
+Abrir PowerShell como administrador y correr `desinstalar.ps1`. Los datos quedan en `C:\ViaVeneto`.
+
+## Para Lucca: armar el zip
+
+Desde la Mac, en la carpeta del repo:
+
+```bash
+./windows/armar-paquete.sh
+```
+
+Deja `paquete/ViaVeneto-local.zip`.
