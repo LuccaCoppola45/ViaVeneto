@@ -5,13 +5,14 @@ import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
 import { Categoria, MesaResumen, Persona, Producto } from '../comun/modelos';
 import { Sesion } from '../comun/sesion';
+import { PointAjustes } from './point-ajustes';
 
 type ProductoEditable = Producto & { cambiado: boolean };
 
 /** Pantalla para el dueño o la encargada: precios, productos nuevos y cantidad de mesas. */
 @Component({
   selector: 'app-ajustes',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PointAjustes],
   styleUrl: './ajustes.css',
   templateUrl: './ajustes.html',
 })

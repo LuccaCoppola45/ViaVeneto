@@ -78,6 +78,23 @@ export type PedidoDetalle = {
 
 export type CobroForm = { medio: MedioPago; monto: number; propina: number; recibido: number | null };
 
+/** Conexión con el Point de Mercado Pago (la clave nunca llega al navegador). */
+export type EstadoPoint = { conectado: boolean; terminalId: string | null };
+
+export type TerminalPoint = { id: string; modo: string };
+
+export type EstadoCobroPoint = 'ESPERANDO' | 'APROBADO' | 'RECHAZADO' | 'CANCELADO' | 'VENCIDO' | 'REVISAR';
+
+export type CobroPoint = {
+  id: number;
+  pedidoId: number;
+  estado: EstadoCobroPoint;
+  detalle: string | null;
+  monto: number;
+  propina: number;
+  medio: MedioPago | null;
+};
+
 export type TipoTurno = 'MEDIODIA' | 'NOCHE';
 
 export type PorMedio = { medio: MedioPago; cobros: number; monto: number; propina: number };

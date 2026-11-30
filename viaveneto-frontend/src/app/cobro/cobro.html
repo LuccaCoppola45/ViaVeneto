@@ -33,7 +33,7 @@
         <div class="fila"><span>Consumo</span><span>{{ p.subtotal | plata }}</span></div>
         @if (p.tipo !== 'DELIVERY') {
         <label class="descuento">
-          <input type="checkbox" [checked]="conDescuento()" [disabled]="trabajando()" (change)="cambiarDescuento()" />
+          <input type="checkbox" [checked]="conDescuento()" [disabled]="trabajando() || !!cobroPoint()" (change)="cambiarDescuento()" />
           {{ DESCUENTO_EFECTIVO }}% de descuento por efectivo
           @if (p.descuento) { <strong>− {{ p.descuento | plata }}</strong> }
         </label>
@@ -43,7 +43,7 @@
           <div class="fila pago">
             <span>✔ {{ nombreMedio(pago.medio) }}@if (pago.propina) { <small> + propina {{ pago.propina | plata }}</small> }</span>
             <span>{{ pago.monto | plata }}
-              <button class="borrar" (click)="borrarPago(pago.id)" [disabled]="trabajando()" aria-label="Borrar este pago">✕</button>
+              <button class="borrar" (click)="borrarPago(pago.id)" [disabled]="trabajando() || !!cobroPoint()" aria-label="Borrar este pago">✕</button>
             </span>
           </div>
         }
@@ -52,6 +52,9 @@
       </section>
 
       <section class="tarjeta pago-nuevo">
+        @if (cobroPoint(); as cp) {
+          <app-esperando-point [inicial]="cp" (terminado)="terminoPoint($event)" />
+        } @else {
         <h2>1. ¿Cuánto paga?</h2>
         <div class="segmentos">
           <button [class.elegido]="forma() === 'todo'" (click)="elegirForma('todo')">Todo junto</button>
@@ -95,7 +98,15 @@
               <span class="icono">{{ m.icono }}</span>{{ m.nombre }}
             </button>
           }
+          @if (hayPoint()) {
+            <button class="con-point" [class.elegido]="medio() === 'POINT'" (click)="elegirMedio('POINT')">
+              <span class="icono">📲</span>Point<small>tarjeta o QR</small>
+            </button>
+          }
         </div>
+        @if (medio() === 'POINT') {
+          <p class="ayuda">El monto aparece solo en el Point. Cuando el cliente paga, se anota solo.</p>
+        }
 
         @if (medio() === 'EFECTIVO') {
           <h2>¿Con cuánto paga?</h2>
@@ -124,8 +135,9 @@
         </details>
 
         <button class="primario cobrar" [disabled]="!puedeCobrar()" (click)="cobrar()">
-          Cobrar {{ (monto() ?? 0) | plata }}@if (medio()) { con {{ medioEnTexto(medio()!) }} }
+          {{ medio() === 'POINT' ? 'Mandar' : 'Cobrar' }} {{ (monto() ?? 0) + (medio() === 'POINT' ? (propina() ?? 0) : 0) | plata }}@if (medio()) { {{ medio() === 'POINT' ? 'al' : 'con' }} {{ medio() === 'POINT' ? 'Point' : medioEnTexto(medio()!) }} }
         </button>
+        }
       </section>
     </div>
   }

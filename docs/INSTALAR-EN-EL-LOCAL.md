@@ -47,6 +47,36 @@ Para ver el sistema tenés que tener Tailscale prendido en tu celular/compu, y l
 estar prendida y con internet. Si se corta internet en el local, ellos siguen trabajando normal; solo se
 corta tu acceso desde afuera hasta que vuelva.
 
+## Cobrar con el Point de Mercado Pago
+
+Con el Point conectado, en "Cobrar" aparece el botón **📲 Point**: el monto (con la propina, si hay) se
+manda solo al Point, el cliente paga con débito, crédito o QR, y Via Veneto anota el pago y cierra la mesa.
+Si se corta internet, se cobra como siempre: monto a mano en el Point y "Débito"/"Crédito" en el sistema.
+
+**Conectarlo (una sola vez, con la cuenta de Mercado Pago del negocio, la misma del Point):**
+
+1. Entrar a https://www.mercadopago.com.ar/developers → **Tus integraciones** → **Crear aplicación**.
+   Ponerle de nombre "Via Veneto" y, cuando pregunte qué vas a integrar, elegir pagos presenciales / **Point**
+   (los nombres de las opciones pueden cambiar un poco).
+2. Dentro de la aplicación, ir a **Credenciales de producción** (si pide activarlas, completar los datos que
+   pide) y copiar el **Access Token** (empieza con `APP_USR-`). Esa clave es como una contraseña: no
+   mandarla por chat ni mail.
+3. En Via Veneto: **Carta y mesas → Point de Mercado Pago** → pegar el Access Token → **Conectar**.
+4. Elegir el Point: los últimos números son los que figuran atrás del aparato. Al elegirlo pasa a
+   "modo integrado" (recibe los cobros desde el sistema). Si el Point lo pide, reiniciarlo.
+   Si no aparece ningún Point, revisar en la app de Mercado Pago que el Point esté asignado a una sucursal
+   y una caja.
+5. **Prueba:** abrir una mesa con algo barato, cobrar con 📲 Point usando una tarjeta propia, ver que la
+   mesa se cierre sola y que en la Caja figure el pago. Después devolver ese pago desde la app de Mercado Pago.
+
+**Para tener en cuenta:**
+- Mientras el Point espera un cobro, no se puede mandar otro. Se puede cancelar desde el sistema
+  ("Cancelar cobro") o desde el mismo Point. Si nadie paga, a los 10 minutos se cancela solo.
+- Si en el Point aparece algo para confirmar o el sistema dice **"Revisá el cobro del Point"**, fijarse en
+  la app de Mercado Pago si el pago entró y, si entró, cargarlo a mano en el sistema.
+- Con el Point en modo integrado hay que probar si deja cobrar a mano desde el Point (para cuando no hay
+  internet). Si no deja, avisarle a Lucca.
+
 ## Copias de seguridad
 
 Todos los días a las 4 de la mañana (o al prender la PC, si estaba apagada) se guarda una copia en

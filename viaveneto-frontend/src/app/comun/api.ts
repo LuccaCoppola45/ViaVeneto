@@ -15,6 +15,9 @@ import {
   Persona,
   SesionNueva,
   CobroForm,
+  CobroPoint,
+  EstadoPoint,
+  TerminalPoint,
   MesaResumen,
   PedidoDetalle,
   PlanoForm,
@@ -94,6 +97,19 @@ export class Api {
     this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/pagos`, cobro));
   anularPago = (pedidoId: number, pagoId: number) =>
     this.pedir(this.http.delete<PedidoDetalle>(`/api/pedidos/${pedidoId}/pagos/${pagoId}`));
+
+  estadoPoint = () => this.pedir(this.http.get<EstadoPoint>('/api/point'));
+  conectarPoint = (accessToken: string) =>
+    this.pedir(this.http.put<TerminalPoint[]>('/api/point/clave', { accessToken }));
+  terminalesPoint = () => this.pedir(this.http.get<TerminalPoint[]>('/api/point/terminales'));
+  elegirPoint = (terminalId: string) => this.pedir(this.http.put<EstadoPoint>('/api/point/terminal', { terminalId }));
+  desconectarPoint = () => this.pedir(this.http.delete<void>('/api/point'));
+  cobrarConPoint = (pedidoId: number, monto: number, propina: number) =>
+    this.pedir(this.http.post<CobroPoint>(`/api/pedidos/${pedidoId}/point`, { monto, propina }));
+  /** null si no hay ningún cobro esperando en el Point para ese pedido. */
+  cobroPointEnCurso = (pedidoId: number) => this.pedir(this.http.get<CobroPoint | null>(`/api/pedidos/${pedidoId}/point`));
+  consultarCobroPoint = (id: number) => this.pedir(this.http.get<CobroPoint>(`/api/point/cobros/${id}`));
+  cancelarCobroPoint = (id: number) => this.pedir(this.http.post<CobroPoint>(`/api/point/cobros/${id}/cancelar`, {}));
 
   caja = () => this.pedir(this.http.get<Caja>('/api/caja'));
   turno = (id: number) => this.pedir(this.http.get<Turno>(`/api/caja/turnos/${id}`));

@@ -51,3 +51,5 @@ h2:first-child { margin-top: 0; }
 .facturar button { width: 100%; min-height: 68px; font-size: 1.2rem; }
 .facturar.hecho { background: var(--libre-fondo); border-color: var(--libre); }
 .facturar.hecho button { min-height: 52px; font-size: 1rem; }
+.medios small { color: var(--suave); font-size: 0.85rem; }
+.medios .elegido small { color: inherit; opacity: 0.85; }

@@ -4,17 +4,21 @@ import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
 import { PlataPipe } from '../comun/formato';
 import { DESCUENTO_EFECTIVO, MEDIOS, MEDIOS_LOCAL, nombreMedio } from '../comun/medios';
-import { ItemPedido, MedioPago, PedidoDetalle } from '../comun/modelos';
+import { CobroPoint, ItemPedido, MedioPago, PedidoDetalle } from '../comun/modelos';
 import { abrirTicket } from '../ticket/abrir-ticket';
+import { EsperandoPoint } from './esperando-point';
 
 /** Cómo se arma el monto de este pago: todo lo que falta, en partes iguales o eligiendo los platos de cada uno. */
 type Forma = 'todo' | 'partes' | 'platos';
+
+/** POINT: se cobra con el Point de Mercado Pago y el medio (débito, crédito o QR) lo dice el Point. */
+type MedioElegido = MedioPago | 'POINT';
 
 const MAXIMO_PARTES = 20;
 
 @Component({
   selector: 'app-cobro',
-  imports: [PlataPipe, RouterLink],
+  imports: [PlataPipe, RouterLink, EsperandoPoint],
   styleUrl: './cobro.css',
   templateUrl: './cobro.html',
 })
@@ -33,7 +37,11 @@ export class Cobro implements OnInit {
   /** Cuántas unidades de cada línea paga esta persona (forma "platos"). */
   protected readonly elegidos = signal<Record<number, number>>({});
   protected readonly monto = signal<number | null>(null);
-  protected readonly medio = signal<MedioPago | null>(null);
+  protected readonly medio = signal<MedioElegido | null>(null);
+  /** Si el Point está conectado y elegido en Carta y mesas → Point. */
+  protected readonly hayPoint = signal(false);
+  /** El cobro que está esperando en el Point (mientras tanto no se puede cobrar otra cosa). */
+  protected readonly cobroPoint = signal<CobroPoint | null>(null);
   protected readonly recibido = signal<number | null>(null);
   protected readonly propina = signal<number | null>(null);
   protected readonly trabajando = signal(false);
@@ -70,6 +78,7 @@ export class Cobro implements OnInit {
       this.actualizar(await this.api.pedido(this.id()));
       this.elegirForma('todo');
       if (this.pedido()?.tipo === 'DELIVERY') this.medio.set('RAPPI');
+      await this.prepararPoint();
     } catch (error) {
       this.avisos.error((error as Error).message);
     }
@@ -105,11 +114,12 @@ export class Cobro implements OnInit {
   // ---------- Con qué paga ----------
 
   /** "con débito", "con efectivo", pero "con Rappi" (es un nombre propio). */
-  protected medioEnTexto(medio: MedioPago) {
+  protected medioEnTexto(medio: MedioElegido) {
+    if (medio === 'POINT') return 'el Point';
     return medio === 'RAPPI' ? 'Rappi' : nombreMedio(medio).toLowerCase();
   }
 
-  protected elegirMedio(medio: MedioPago) {
+  protected elegirMedio(medio: MedioElegido) {
     this.medio.set(medio);
     if (medio !== 'EFECTIVO') this.recibido.set(null);
   }
@@ -139,6 +149,12 @@ export class Cobro implements OnInit {
     const medio = this.medio();
     const monto = this.monto();
     if (!medio || !monto) return;
+    if (medio === 'POINT') {
+      await this.trabajar(async () =>
+        this.cobroPoint.set(await this.api.cobrarConPoint(this.id(), monto, this.propina() ?? 0)),
+      );
+      return;
+    }
     await this.trabajar(async () => {
       const actualizado = await this.api.cobrar(this.id(), {
         medio,
@@ -153,6 +169,21 @@ export class Cobro implements OnInit {
       );
       this.prepararSiguientePago();
     });
+  }
+
+  /** El Point terminó: si se aprobó ya quedó anotado; si no, se avisa por qué. */
+  protected async terminoPoint(cobro: CobroPoint) {
+    this.cobroPoint.set(null);
+    if (cobro.estado === 'APROBADO') {
+      this.actualizar(await this.api.pedido(this.id()));
+      this.avisos.ok(`Cobrado con el Point (${cobro.medio ? nombreMedio(cobro.medio) : 'tarjeta'})`);
+      this.prepararSiguientePago();
+    } else if (cobro.estado === 'REVISAR') {
+      this.actualizar(await this.api.pedido(this.id()));
+      this.recalcularMonto();
+    } else {
+      this.avisos.error(cobro.detalle ?? 'No se cobró.');
+    }
   }
 
   protected async borrarPago(pagoId: number) {
@@ -203,6 +234,18 @@ export class Cobro implements OnInit {
         this.monto.set(conDescuento ? Math.min(conDescuento, saldo) : null);
         break;
       }
+    }
+  }
+
+  /** Si el Point está listo se ofrece; y si quedó un cobro esperando (se recargó la pantalla), se retoma. */
+  private async prepararPoint() {
+    if (this.pedido()?.tipo === 'DELIVERY') return;
+    try {
+      const estado = await this.api.estadoPoint();
+      this.hayPoint.set(estado.conectado && !!estado.terminalId);
+      if (this.hayPoint()) this.cobroPoint.set(await this.api.cobroPointEnCurso(this.id()));
+    } catch {
+      this.hayPoint.set(false); // sin Point se cobra como siempre
     }
   }
 
