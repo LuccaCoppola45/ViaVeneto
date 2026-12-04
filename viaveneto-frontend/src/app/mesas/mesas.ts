@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { Router } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -33,7 +34,7 @@ type Arreglo =
 
 @Component({
   selector: 'app-mesas',
-  imports: [PlataPipe, MesaDibujo, SinMesa],
+  imports: [PlataPipe, MesaDibujo, SinMesa, Ayuda],
   styleUrl: './mesas.css',
   templateUrl: './mesas.html',
 })

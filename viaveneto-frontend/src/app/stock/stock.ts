@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -22,7 +23,7 @@ const ORDEN_ESTADO: Record<EstadoStock, number> = { SIN_STOCK: 0, BAJO: 1, OK: 2
 /** Panel para ver y cargar el stock de todo, y decidir qué descuenta cada plato. */
 @Component({
   selector: 'app-stock',
-  imports: [FormsModule, CantidadPipe],
+  imports: [FormsModule, CantidadPipe, Ayuda],
   styleUrl: './stock.css',
   templateUrl: './stock.html',
 })

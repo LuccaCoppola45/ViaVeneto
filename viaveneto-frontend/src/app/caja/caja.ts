@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { DatePipe } from '@angular/common';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -13,7 +14,7 @@ const RESPONSABLES = ['Abuela', 'Mamá', 'Lucca'];
 
 @Component({
   selector: 'app-caja',
-  imports: [PlataPipe, DatePipe],
+  imports: [PlataPipe, DatePipe, Ayuda],
   styleUrl: './caja.css',
   templateUrl: './caja.html',
 })

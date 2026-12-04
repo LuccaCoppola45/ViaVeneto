@@ -102,12 +102,12 @@ public class PedidoService {
 		if (!producto.isActivo()) {
 			throw new ReglaNegocioException(producto.getNombre() + " no está disponible en la carta.");
 		}
-		if (form.media() && !producto.getCategoria().isMediaPorcion()) {
+		if (form.esMedia() && !producto.getCategoria().isMediaPorcion()) {
 			throw new ReglaNegocioException(producto.getNombre() + " no se sirve en media porción.");
 		}
 		// La media porción descuenta el stock como una entera: mejor que sobre a que falte.
 		stockService.consumir(producto, form.cantidad());
-		pedido.agregar(producto, form.cantidad(), form.media());
+		pedido.agregar(producto, form.cantidad(), form.esMedia());
 		return guardar(pedido);
 	}
 

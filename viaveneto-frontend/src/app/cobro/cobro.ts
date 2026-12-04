@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { RouterLink } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -18,7 +19,7 @@ const MAXIMO_PARTES = 20;
 
 @Component({
   selector: 'app-cobro',
-  imports: [PlataPipe, RouterLink, EsperandoPoint],
+  imports: [PlataPipe, RouterLink, EsperandoPoint, Ayuda],
   styleUrl: './cobro.css',
   templateUrl: './cobro.html',
 })

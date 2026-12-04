@@ -1,0 +1,37 @@
+.periodos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.periodos button { flex: 0 0 auto; }
+.fechas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.fechas label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+
+.numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 16px 0; }
+.numeros .tarjeta { display: flex; flex-direction: column; gap: 4px; }
+.numeros span { color: var(--suave); font-weight: 600; }
+.numeros strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.numeros .destacado { border: 2px solid var(--vino); }
+.numeros .destacado strong { font-size: 1.9rem; color: var(--vino); }
+.actualizando { opacity: 0.55; }
+
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.columna { display: grid; gap: 16px; }
+h2 { margin: 0 0 10px; font-size: 1.2rem; }
+h2.segundo { margin-top: 18px; }
+small { color: var(--suave); font-weight: 600; }
+
+.dia { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 0; }
+.dia .fecha { text-transform: capitalize; font-weight: 600; }
+.barra-fondo { height: 14px; border-radius: 7px; background: var(--fondo); overflow: hidden; }
+.barra { display: block; height: 100%; border-radius: 7px; background: var(--vino); }
+.dia .monto { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.dia.sin-ventas { color: var(--suave); }
+.dia.sin-ventas .barra { display: none; }
+
+.fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+.encabezado-tabla { color: var(--suave); font-weight: 600; font-size: 0.9rem; }
+
+.platos { margin: 0; padding-left: 26px; }
+.platos li { padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.platos li { display: list-item; }
+.platos li span { display: inline-block; max-width: calc(100% - 70px); }
+.platos li strong { float: right; font-variant-numeric: tabular-nums; }
+.platos li.cero strong { color: var(--peligro); font-weight: 700; }
+.vacio { color: var(--suave); }

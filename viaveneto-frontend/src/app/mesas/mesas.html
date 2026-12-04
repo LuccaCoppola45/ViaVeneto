@@ -1,6 +1,7 @@
 @if (!salon()) {
   <p class="cargando">Cargando el salón…</p>
 } @else {
+  <div class="titulo-con-ayuda mesas-titulo"><h1>Mesas</h1><app-ayuda pantalla="mesas" /></div>
   <div class="sectores" role="tablist" aria-label="Sectores del local">
     @for (sector of salon()!.sectores; track sector.id) {
       <button role="tab" [class.elegido]="sector.id === sectorActual()?.id" [attr.aria-selected]="sector.id === sectorActual()?.id"

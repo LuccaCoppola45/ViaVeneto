@@ -1,0 +1,90 @@
+<div class="titulo-con-ayuda">
+  <h1>Resumen</h1>
+  <app-ayuda pantalla="resumen" />
+</div>
+
+<div class="periodos" role="group" aria-label="Período">
+  <button [class.elegido]="periodo() === 'hoy'" (click)="elegir('hoy')">Hoy</button>
+  <button [class.elegido]="periodo() === 'semana'" (click)="elegir('semana')">Últimos 7 días</button>
+  <button [class.elegido]="periodo() === 'mes'" (click)="elegir('mes')">Este mes</button>
+  <button [class.elegido]="periodo() === 'mesPasado'" (click)="elegir('mesPasado')">Mes pasado</button>
+  <button [class.elegido]="periodo() === 'otro'" (click)="elegir('otro')">Otras fechas</button>
+</div>
+@if (periodo() === 'otro') {
+  <div class="fechas">
+    <label>Desde<input type="date" [value]="desde()" (change)="desde.set($any($event.target).value)" /></label>
+    <label>Hasta<input type="date" [value]="hasta()" (change)="hasta.set($any($event.target).value)" /></label>
+    <button class="primario" [disabled]="!desde() || !hasta() || cargando()" (click)="verOtroPeriodo()">Ver</button>
+  </div>
+}
+
+@if (resumen(); as r) {
+  <section class="numeros" [class.actualizando]="cargando()">
+    <div class="tarjeta destacado"><span>Ventas</span><strong>{{ r.ventas | plata }}</strong></div>
+    <div class="tarjeta"><span>Pedidos cobrados</span><strong>{{ r.pedidos }}</strong></div>
+    <div class="tarjeta"><span>Promedio por pedido</span><strong>{{ r.ticketPromedio | plata }}</strong></div>
+    <div class="tarjeta"><span>Descuentos hechos</span><strong>{{ r.descuentos | plata }}</strong></div>
+    <div class="tarjeta"><span>Propinas</span><strong>{{ r.propinas | plata }}</strong></div>
+  </section>
+
+  @if (!r.pedidos) {
+    <p class="tarjeta vacio">No hay pedidos cobrados en este período.</p>
+  } @else {
+    <div class="grilla">
+      <section class="tarjeta">
+        <h2>Cada día</h2>
+        @for (dia of dias(); track dia.fecha) {
+          <div class="dia" [class.sin-ventas]="!dia.pedidos">
+            <span class="fecha">{{ nombreDia(dia.fecha) }}</span>
+            <span class="barra-fondo"><span class="barra" [style.width]="anchoBarra(dia.ventas)"></span></span>
+            <span class="monto">{{ dia.ventas | plata }}<small> · {{ dia.pedidos }}</small></span>
+          </div>
+        }
+      </section>
+
+      <div class="columna">
+        <section class="tarjeta">
+          <h2>Con qué pagaron</h2>
+          @for (medio of r.porMedio; track medio.medio) {
+            <div class="fila"><span>{{ nombreMedio(medio.medio) }}</span><strong>{{ medio.monto | plata }}</strong></div>
+          }
+          <h2 class="segundo">Por tipo</h2>
+          @for (tipo of r.porTipo; track tipo.tipo) {
+            <div class="fila"><span>{{ NOMBRE_TIPO[tipo.tipo] }} <small>({{ tipo.pedidos }})</small></span><strong>{{ tipo.ventas | plata }}</strong></div>
+          }
+        </section>
+
+        <section class="tarjeta">
+          <h2>Cada persona</h2>
+          <div class="fila encabezado-tabla"><span>Atendió</span><span>Ventas · Propinas</span></div>
+          @for (persona of r.porPersona; track persona.nombre) {
+            <div class="fila">
+              <span>{{ persona.nombre }} <small>({{ persona.pedidos }} pedidos)</small></span>
+              <span><strong>{{ persona.ventas | plata }}</strong> · {{ persona.propinas | plata }}</span>
+            </div>
+          }
+        </section>
+      </div>
+
+      <section class="tarjeta">
+        <h2>Lo que más sale</h2>
+        <ol class="platos">
+          @for (plato of r.masVendidos; track plato.nombre) {
+            <li><span>{{ plato.nombre }}</span><strong>{{ plato.unidades }}</strong></li>
+          }
+        </ol>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Lo que menos sale</h2>
+        <ol class="platos">
+          @for (plato of r.menosVendidos; track plato.nombre) {
+            <li [class.cero]="!plato.unidades"><span>{{ plato.nombre }}</span><strong>{{ plato.unidades || 'ninguno' }}</strong></li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+} @else {
+  <p class="cargando">Cargando…</p>
+}

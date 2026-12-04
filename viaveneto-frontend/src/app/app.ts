@@ -16,6 +16,7 @@ const ALERTA_CADA_MS = 30_000;
         <nav>
           <a routerLink="/mesas" routerLinkActive="activo">Mesas</a>
           <a routerLink="/caja" routerLinkActive="activo">Caja</a>
+          <a routerLink="/resumen" routerLinkActive="activo">Resumen</a>
           <a routerLink="/stock" routerLinkActive="activo">
             Stock@if (faltantes()) { <span class="alerta-stock" [attr.aria-label]="faltantes() + ' cosas para comprar'">⚠️ {{ faltantes() }}</span> }
           </a>

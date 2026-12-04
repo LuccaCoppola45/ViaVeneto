@@ -41,6 +41,14 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 	@Query("select p from Pedido p left join fetch p.mesa left join fetch p.atiende left join fetch p.items where p.id = :id")
 	Optional<Pedido> findDetalle(Long id);
 
+	/** Lo que se cobró y cerró en un período (para el resumen). Items y pagos se cargan en tandas. */
+	@Query("""
+			select p from Pedido p left join fetch p.atiende
+			where p.estado = ar.viaveneto.pedido.EstadoPedido.CERRADO and p.cerradoEn >= :desde and p.cerradoEn < :hasta
+			order by p.cerradoEn
+			""")
+	List<Pedido> findCerradosEntre(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
+
 	/** Bloquea el pedido mientras se modifica, por si dos personas cargan la misma mesa a la vez. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select p from Pedido p where p.id = :id")

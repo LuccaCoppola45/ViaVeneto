@@ -16,6 +16,7 @@ import {
   SesionNueva,
   CobroForm,
   CobroPoint,
+  Resumen,
   EstadoPoint,
   TerminalPoint,
   MesaResumen,
@@ -112,6 +113,7 @@ export class Api {
   cancelarCobroPoint = (id: number) => this.pedir(this.http.post<CobroPoint>(`/api/point/cobros/${id}/cancelar`, {}));
 
   caja = () => this.pedir(this.http.get<Caja>('/api/caja'));
+  resumen = (desde: string, hasta: string) => this.pedir(this.http.get<Resumen>('/api/resumen', { params: { desde, hasta } }));
   turno = (id: number) => this.pedir(this.http.get<Turno>(`/api/caja/turnos/${id}`));
   abrirTurno = (tipo: TipoTurno, responsable: string, fondoInicial: number) =>
     this.pedir(this.http.post<Turno>('/api/caja/turnos', { tipo, responsable, fondoInicial }));

@@ -1,6 +1,7 @@
 <div class="encabezado">
   <a class="boton" routerLink="/mesas" aria-label="Volver a las mesas">‹ Mesas</a>
   <h1>{{ titulo() }}</h1>
+  <app-ayuda pantalla="pedido" />
   @if (pedido(); as p) {
     <label class="atiende">Atiende
       <select [value]="p.atiendeId ?? ''" (change)="pasarA($any($event.target).value)" [disabled]="!abierto()">

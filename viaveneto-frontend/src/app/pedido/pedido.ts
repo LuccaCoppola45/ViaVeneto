@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -23,7 +24,7 @@ const NOTAS_RAPIDAS = ['Sin sal', 'Sin cebolla', 'Sin TACC', 'Jugosa', 'A punto'
 
 @Component({
   selector: 'app-pedido',
-  imports: [PlataPipe, RouterLink],
+  imports: [PlataPipe, RouterLink, Ayuda],
   styleUrl: './pedido.css',
   templateUrl: './pedido.html',
 })

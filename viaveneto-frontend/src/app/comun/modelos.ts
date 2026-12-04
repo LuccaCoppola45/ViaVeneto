@@ -217,3 +217,20 @@ export type PedidoSinMesa = {
   saldo: number;
   atiendeNombre: string | null;
 };
+
+/** Cómo le fue al negocio entre dos fechas (ventas = lo cobrado, con descuentos y sin propinas). */
+export type Resumen = {
+  desde: string;
+  hasta: string;
+  ventas: number;
+  pedidos: number;
+  ticketPromedio: number;
+  descuentos: number;
+  propinas: number;
+  porDia: { fecha: string; ventas: number; pedidos: number }[];
+  porTipo: { tipo: TipoPedido; ventas: number; pedidos: number }[];
+  porMedio: { medio: MedioPago; monto: number }[];
+  porPersona: { nombre: string; pedidos: number; ventas: number; propinas: number }[];
+  masVendidos: { nombre: string; unidades: number; importe: number }[];
+  menosVendidos: { nombre: string; unidades: number; importe: number }[];
+};

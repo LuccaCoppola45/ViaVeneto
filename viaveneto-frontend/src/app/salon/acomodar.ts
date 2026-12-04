@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Ayuda } from '../comun/ayuda';
 import { RouterLink } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -33,7 +34,7 @@ const limitar = (valor: number, minimo: number, maximo: number) => Math.min(Math
 
 @Component({
   selector: 'app-acomodar',
-  imports: [MesaDibujo, RouterLink],
+  imports: [MesaDibujo, RouterLink, Ayuda],
   styleUrl: './acomodar.css',
   templateUrl: './acomodar.html',
 })

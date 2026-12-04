@@ -240,3 +240,19 @@ input, select {
 .descuento-mesa .opciones, .descuento-mesa .otro { display: flex; gap: 8px; }
 .descuento-mesa .opciones button { flex: 1; }
 .descuento-mesa .otro input { flex: 1; min-width: 0; }
+
+/* Botón "?" de ayuda al lado del título de cada pantalla */
+.titulo-con-ayuda { display: flex; align-items: center; gap: 12px; }
+.titulo-con-ayuda h1 { margin: 0; }
+.titulo-con-ayuda + * { margin-top: 12px; }
+.mesas-titulo { margin-bottom: 8px; }
+.mesas-titulo h1 { font-size: 1.4rem; }
+.ayuda-boton {
+  flex: 0 0 auto; width: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+  font-size: 1.3rem; font-weight: 800; color: var(--vino); border-color: var(--vino);
+}
+.ayuda-modal { max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.ayuda-modal h2 { margin: 0 0 8px; }
+.ayuda-modal ul { margin: 0 0 18px; padding-left: 22px; }
+.ayuda-modal li { margin: 8px 0; font-size: 1.1rem; line-height: 1.4; }
+.ayuda-modal button { width: 100%; }

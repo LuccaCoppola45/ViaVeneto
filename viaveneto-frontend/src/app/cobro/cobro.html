@@ -1,6 +1,7 @@
 <div class="encabezado">
   <a class="boton" [routerLink]="['/pedidos', id()]">‹ Volver</a>
   <h1>Cobrar · {{ titulo() }}</h1>
+  <app-ayuda pantalla="cobro" />
 </div>
 
 @if (pedido(); as p) {
