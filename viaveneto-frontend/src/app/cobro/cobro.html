@@ -32,11 +32,22 @@
       <section class="tarjeta resumen">
         <div class="fila"><span>Consumo</span><span>{{ p.subtotal | plata }}</span></div>
         @if (p.tipo !== 'DELIVERY') {
-        <label class="descuento">
-          <input type="checkbox" [checked]="conDescuento()" [disabled]="trabajando() || !!cobroPoint()" (change)="cambiarDescuento()" />
-          {{ DESCUENTO_EFECTIVO }}% de descuento por efectivo
-          @if (p.descuento) { <strong>− {{ p.descuento | plata }}</strong> }
-        </label>
+        <div class="descuento-mesa">
+          <div class="fila"><span>Descuento</span>
+            @if (p.descuento) { <strong>{{ p.descuentoPorcentaje }}% · − {{ p.descuento | plata }}</strong> } @else { <span>Sin descuento</span> }
+          </div>
+          <div class="opciones">
+            <button [class.elegido]="!p.descuentoPorcentaje" [disabled]="trabajando() || !!cobroPoint()" (click)="ponerDescuento(0)">Sin</button>
+            <button [class.elegido]="p.descuentoPorcentaje === DESCUENTO_EFECTIVO" [disabled]="trabajando() || !!cobroPoint()"
+                    (click)="ponerDescuento(DESCUENTO_EFECTIVO)">{{ DESCUENTO_EFECTIVO }}% efectivo</button>
+          </div>
+          <div class="otro">
+            <input type="number" inputmode="numeric" min="1" max="100" placeholder="Otro %" aria-label="Otro porcentaje de descuento"
+                   [value]="otroDescuento() ?? ''" (input)="escribirOtroDescuento($any($event.target).value)"
+                   (keyup.enter)="ponerDescuento(otroDescuento())" />
+            <button [disabled]="otroDescuento() === null || trabajando() || !!cobroPoint()" (click)="ponerDescuento(otroDescuento())">Aplicar</button>
+          </div>
+        </div>
         }
         <div class="fila total"><span>Total</span><span>{{ p.total | plata }}</span></div>
         @for (pago of p.pagos; track pago.id) {

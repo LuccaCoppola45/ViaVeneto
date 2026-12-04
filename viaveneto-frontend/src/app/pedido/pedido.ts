@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
@@ -10,6 +10,15 @@ import { abrirTicket } from '../ticket/abrir-ticket';
 
 type Vista = 'carta' | 'cuenta';
 
+/** Lo último que se agregó, para ofrecer ponerle una nota sin ir a "Pedido". */
+type Agregado = { productoId: number; media: boolean; nombre: string };
+
+const SEGUNDOS_PARA_NOTA = 6;
+
+/** Sin tildes ni mayúsculas: "ñoquis" encuentra "Ñoquis" y "milanesa" encuentra "MILANESA". */
+const normalizar = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 const NOTAS_RAPIDAS = ['Sin sal', 'Sin cebolla', 'Sin TACC', 'Jugosa', 'A punto', 'Bien cocida', 'Para compartir', 'Aparte'];
 
 @Component({
@@ -18,7 +27,7 @@ const NOTAS_RAPIDAS = ['Sin sal', 'Sin cebolla', 'Sin TACC', 'Jugosa', 'A punto'
   styleUrl: './pedido.css',
   templateUrl: './pedido.html',
 })
-export class PedidoPagina implements OnInit {
+export class PedidoPagina implements OnInit, OnDestroy {
   readonly id = input.required({ transform: numberAttribute });
 
   private readonly api = inject(Api);
@@ -47,6 +56,23 @@ export class PedidoPagina implements OnInit {
   protected readonly categoriaElegida = computed(
     () => this.carta().find((c) => c.id === this.categoriaElegidaId()) ?? this.carta()[0],
   );
+  protected readonly busqueda = signal('');
+  protected readonly buscando = computed(() => normalizar(this.busqueda()).length > 0);
+  /** Con búsqueda: los platos de todas las categorías que coinciden. Sin búsqueda: los de la categoría elegida. */
+  protected readonly productosVisibles = computed(() => {
+    const texto = normalizar(this.busqueda());
+    if (!texto) {
+      const categoria = this.categoriaElegida();
+      return categoria ? categoria.productos.map((producto) => ({ producto, categoria })) : [];
+    }
+    return this.carta().flatMap((categoria) =>
+      categoria.productos
+        .filter((producto) => normalizar(producto.nombre).includes(texto))
+        .map((producto) => ({ producto, categoria })),
+    );
+  });
+  protected readonly agregadoRecien = signal<Agregado | null>(null);
+  private temporizadorAgregado?: ReturnType<typeof setTimeout>;
   private readonly cantidadPorProducto = computed(
     () => new Map(this.pedido()?.items.map((i) => [i.productoId, i.cantidad]) ?? []),
   );
@@ -61,6 +87,23 @@ export class PedidoPagina implements OnInit {
 
   ngOnInit() {
     this.cargarTodo();
+    // La barra de búsqueda y categorías queda pegada justo debajo del encabezado del sistema
+    const alto = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    document.documentElement.style.setProperty('--alto-encabezado', `${Math.round(alto)}px`);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.temporizadorAgregado);
+  }
+
+  protected elegirCategoria(id: number) {
+    this.categoriaElegidaId.set(id);
+    this.busqueda.set('');
+  }
+
+  /** La línea del pedido (sin nota) donde quedó el plato que se acaba de agregar. */
+  protected itemDe(agregado: Agregado) {
+    return this.pedido()?.items.find((i) => i.productoId === agregado.productoId && i.media === agregado.media && !i.nota);
   }
 
   protected cantidadDe(producto: Producto) {
@@ -69,6 +112,9 @@ export class PedidoPagina implements OnInit {
 
   protected agregar(producto: Producto, media = false) {
     this.modificar(() => this.api.agregarItem(this.id(), producto.id, 1, media));
+    clearTimeout(this.temporizadorAgregado);
+    this.agregadoRecien.set({ productoId: producto.id, media, nombre: (media ? '½ ' : '') + producto.nombre });
+    this.temporizadorAgregado = setTimeout(() => this.agregadoRecien.set(null), SEGUNDOS_PARA_NOTA * 1000);
   }
 
   /** La media porción sale el 70% (igual que calcula el sistema). */

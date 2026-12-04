@@ -215,3 +215,28 @@ input, select {
 .producto-caja { display: flex; flex-direction: column; gap: 6px; }
 .producto-caja > .producto { flex: 1; }
 .producto-caja > button.media { min-height: 48px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Pedido: buscador y categorías pegados arriba mientras se desliza la lista de platos */
+.cabecera-carta {
+  position: sticky; top: var(--alto-encabezado, 0px); z-index: 5;
+  display: grid; gap: 8px; padding: 8px 0; background: var(--fondo, #f4f1ec);
+}
+.buscador { display: flex; gap: 8px; }
+.buscador input { flex: 1; min-height: 52px; font-size: 1.1rem; }
+.buscador button { min-width: 52px; }
+.cabecera-carta .categorias { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.cabecera-carta .categorias button { scroll-snap-align: start; }
+.recien-agregado {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 6px 6px 14px; border-radius: var(--radio); background: var(--libre-fondo); color: var(--libre); font-weight: 700;
+}
+.recien-agregado button { min-height: 44px; }
+.producto .de-categoria { font-size: 0.85rem; color: var(--suave); }
+
+/* Cobro: descuento a elección para toda la mesa */
+.descuento-mesa { display: grid; gap: 8px; padding: 8px 0; }
+.descuento-mesa .fila { padding: 0; font-weight: 600; }
+.descuento-mesa strong { color: var(--libre); }
+.descuento-mesa .opciones, .descuento-mesa .otro { display: flex; gap: 8px; }
+.descuento-mesa .opciones button { flex: 1; }
+.descuento-mesa .otro input { flex: 1; min-width: 0; }

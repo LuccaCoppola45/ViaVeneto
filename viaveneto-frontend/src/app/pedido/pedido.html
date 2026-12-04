@@ -42,19 +42,38 @@
 
   <div class="columnas" [attr.data-vista]="vista()">
     <section class="carta" aria-label="Carta">
-      <div class="categorias">
-        @for (categoria of carta(); track categoria.id) {
-          <button [class.elegido]="categoria.id === categoriaElegida()?.id" (click)="categoriaElegidaId.set(categoria.id)">
-            {{ categoria.nombre }}
-          </button>
+      <div class="cabecera-carta">
+        <div class="buscador">
+          <input type="text" inputmode="search" enterkeyhint="search" placeholder="🔎 Buscar plato…" aria-label="Buscar plato" [value]="busqueda()"
+                 (input)="busqueda.set($any($event.target).value)" />
+          @if (busqueda()) { <button (click)="busqueda.set('')" aria-label="Borrar la búsqueda">✕</button> }
+        </div>
+        @if (!buscando()) {
+          <div class="categorias" aria-label="Categorías (deslizá para ver más)">
+            @for (categoria of carta(); track categoria.id) {
+              <button [class.elegido]="categoria.id === categoriaElegida()?.id" (click)="elegirCategoria(categoria.id)">
+                {{ categoria.nombre }}
+              </button>
+            }
+          </div>
+        }
+        @if (agregadoRecien(); as recien) {
+          <div class="recien-agregado">
+            <span>✓ {{ recien.nombre }}</span>
+            @if (itemDe(recien); as item) {
+              <button (click)="abrirNota(item); agregadoRecien.set(null)">📝 Agregar nota</button>
+            }
+          </div>
         }
       </div>
       <div class="productos">
-        @for (producto of categoriaElegida()?.productos; track producto.id) {
+        @for (visible of productosVisibles(); track visible.producto.id) {
+          @let producto = visible.producto;
           <div class="producto-caja">
           <button class="producto" [class.agotado]="producto.disponible === 0" [disabled]="!abierto() || producto.disponible === 0"
                   (click)="agregar(producto)">
             <span class="nombre">{{ producto.nombre }}</span>
+            @if (buscando()) { <span class="de-categoria">{{ visible.categoria.nombre }}</span> }
             <span class="precio">{{ producto.precio | plata }}</span>
             @if (producto.disponible === 0) {
               <span class="stock sin">Sin stock</span>
@@ -65,7 +84,7 @@
               <span class="badge" aria-label="ya cargados">{{ cantidad }}</span>
             }
           </button>
-          @if (categoriaElegida()?.mediaPorcion) {
+          @if (visible.categoria.mediaPorcion) {
             <button class="media" [disabled]="!abierto() || producto.disponible === 0" (click)="agregar(producto, true)"
                     [attr.aria-label]="'Media porción de ' + producto.nombre">
               ½ · {{ precioMedia(producto) | plata }}
@@ -73,7 +92,7 @@
           }
           </div>
         } @empty {
-          <p class="cargando">No hay productos cargados en la carta.</p>
+          <p class="cargando">{{ buscando() ? 'No hay ningún plato con "' + busqueda() + '".' : 'No hay productos cargados en la carta.' }}</p>
         }
       </div>
     </section>

@@ -53,7 +53,8 @@ export class Cobro implements OnInit {
   );
   protected readonly saldo = computed(() => this.pedido()?.saldo ?? 0);
   protected readonly cobrada = computed(() => this.pedido()?.estado === 'CERRADO');
-  protected readonly conDescuento = computed(() => (this.pedido()?.descuentoPorcentaje ?? 0) > 0);
+  /** El porcentaje que se está escribiendo en "Otro %" (por ejemplo, 15 para un cliente de siempre). */
+  protected readonly otroDescuento = signal<number | null>(null);
 
   protected readonly aPagar = computed(() => (this.monto() ?? 0) + (this.propina() ?? 0));
   protected readonly vuelto = computed(() => {
@@ -136,10 +137,22 @@ export class Cobro implements OnInit {
     this.propina.set(Math.round((this.monto() ?? 0) * 0.1));
   }
 
-  protected async cambiarDescuento() {
+  protected escribirOtroDescuento(valor: string) {
+    this.otroDescuento.set(valor === '' ? null : Number(valor));
+  }
+
+  /** 0 lo saca. Cualquier porcentaje entero entre 1 y 100 se aplica a toda la mesa. */
+  protected async ponerDescuento(porcentaje: number | null) {
+    if (porcentaje === null) return;
+    if (!Number.isInteger(porcentaje) || porcentaje < 0 || porcentaje > 100) {
+      this.avisos.error('Poné un porcentaje entero entre 1 y 100.');
+      return;
+    }
     await this.trabajar(async () => {
-      this.actualizar(await this.api.aplicarDescuento(this.id(), this.conDescuento() ? 0 : DESCUENTO_EFECTIVO));
+      this.actualizar(await this.api.aplicarDescuento(this.id(), porcentaje));
+      this.otroDescuento.set(null);
       this.recalcularMonto();
+      this.avisos.ok(porcentaje ? `Descuento del ${porcentaje}% aplicado` : 'Descuento sacado');
     });
   }
 
