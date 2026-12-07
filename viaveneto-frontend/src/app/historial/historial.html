@@ -1,0 +1,85 @@
+<div class="titulo-con-ayuda">
+  <a class="boton" routerLink="/caja">‹ Caja</a>
+  <h1>Historial de mesas</h1>
+  <app-ayuda pantalla="historial" />
+</div>
+
+<div class="dia-elegido">
+  <button (click)="moverDia(-1)" aria-label="Día anterior">‹</button>
+  <label>
+    <span class="nombre-dia">{{ nombreDelDia() }}</span>
+    <input type="date" [value]="fecha()" (change)="elegirFecha($any($event.target).value)" aria-label="Elegir el día" />
+  </label>
+  <button (click)="moverDia(1)" [disabled]="esHoy()" aria-label="Día siguiente">›</button>
+</div>
+
+<div class="cuentas">
+  <span><strong>{{ pedidos().length }}</strong> en total</span>
+  <span><strong>{{ cobradas().length }}</strong> cobradas · <strong>{{ totalCobrado() | plata }}</strong></span>
+  @if (abiertas().length) { <span class="alerta">⚠️ <strong>{{ abiertas().length }}</strong> sin cobrar</span> }
+  @if (sinFacturar().length) { <span class="alerta">🧾 <strong>{{ sinFacturar().length }}</strong> sin facturar</span> }
+</div>
+
+<div class="filtros" role="group" aria-label="Mostrar">
+  <button [class.elegido]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+  <button [class.elegido]="filtro() === 'abiertas'" (click)="filtro.set('abiertas')">Sin cobrar ({{ abiertas().length }})</button>
+  <button [class.elegido]="filtro() === 'cobradas'" (click)="filtro.set('cobradas')">Cobradas ({{ cobradas().length }})</button>
+  <button [class.elegido]="filtro() === 'sinFacturar'" (click)="filtro.set('sinFacturar')">Sin facturar ({{ sinFacturar().length }})</button>
+</div>
+
+<div class="lista" [class.actualizando]="cargando()">
+  @for (p of visibles(); track p.id; let n = $index) {
+    <div class="con-acciones">
+    <a class="renglon tarjeta" [routerLink]="['/pedidos', p.id]" [class.abierta]="p.estado === 'ABIERTO'" [class.liberada]="p.estado === 'ANULADO'">
+      <span class="numero">{{ n + 1 }}</span>
+      <span class="que">
+        <strong>{{ p.titulo }}</strong>
+        <small>{{ p.atiendeNombre ?? 'Sin asignar' }} · {{ p.unidades }} {{ p.unidades === 1 ? 'cosa' : 'cosas' }}</small>
+        <small>
+          {{ deOtroDia(p) ? p.abiertoEn.slice(8, 10) + '/' + p.abiertoEn.slice(5, 7) + ' ' : '' }}{{ hora(p.abiertoEn) }}
+          @if (p.cerradoEn) { → {{ hora(p.cerradoEn) }} }
+        </small>
+      </span>
+      <span class="estado">
+        <strong class="monto">{{ p.total | plata }}</strong>
+        @switch (p.estado) {
+          @case ('ABIERTO') { <span class="etiqueta roja">Sin cobrar{{ p.pagado ? ' · falta ' : '' }}@if (p.pagado) { {{ p.saldo | plata }} }</span> }
+          @case ('CERRADO') {
+            <span class="etiqueta verde">{{ medios(p) }}</span>
+            @if (p.tipo !== 'DELIVERY') {
+              <small [class.sin-factura]="!p.facturado">{{ p.facturado ? '✓ Facturada' : '🧾 Sin facturar' }}</small>
+            }
+          }
+          @default {
+            <span class="etiqueta gris">{{ p.motivoEliminado ? 'Eliminada' : 'Liberada sin consumo' }}</span>
+            @if (p.motivoEliminado) { <small>{{ p.motivoEliminado }}</small> }
+          }
+        }
+        @if (p.montoAcordado !== null) { <small>Total a elección</small> }
+        @else if (p.descuentoPorcentaje) { <small>Descuento {{ p.descuentoPorcentaje }}%</small> }
+        @if (p.propinas) { <small>Propina {{ p.propinas | plata }}</small> }
+      </span>
+    </a>
+    @if (p.estado !== 'ANULADO') {
+      <button class="eliminar" (click)="pedirEliminar(p)" [attr.aria-label]="'Eliminar ' + p.titulo">🗑️</button>
+    }
+    </div>
+  } @empty {
+    <p class="tarjeta vacio">{{ cargando() ? 'Cargando…' : 'No hay mesas para mostrar ese día.' }}</p>
+  }
+</div>
+
+@if (eliminando(); as p) {
+  <div class="fondo-modal" (click)="eliminando.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <p><strong>¿Eliminar {{ p.titulo }}?</strong></p>
+      <p class="aclaracion">Usalo solo si se cargó por error. Deja de contar en la caja y en las ventas@if (p.pagado) {, y se borran sus pagos ({{ p.pagado | plata }})}.</p>
+      <input class="motivo" [value]="motivo()" (input)="motivo.set($any($event.target).value)" maxlength="120"
+             placeholder="¿Por qué? Ej: mesa repetida" aria-label="Motivo" />
+      <div class="acciones">
+        <button (click)="eliminando.set(null)" [disabled]="cargando()">No, volver</button>
+        <button class="peligro" (click)="eliminar()" [disabled]="cargando()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+}

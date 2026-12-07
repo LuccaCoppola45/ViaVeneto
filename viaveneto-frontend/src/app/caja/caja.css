@@ -38,3 +38,14 @@
 .pendiente button { min-height: 48px; }
 .todo-facturado { color: var(--libre); font-weight: 700; }
 .aviso-facturar { margin: 12px 0 0; padding: 12px; border-radius: var(--radio); background: #fff6d6; font-weight: 700; color: #8a6400; }
+.historial { margin-left: auto; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.sin-cobrar { margin-bottom: 12px; padding: 14px; border-radius: var(--radio); background: #fde8e6; border: 2px solid var(--peligro); }
+.sin-cobrar p { margin: 0 0 8px; }
+.pendiente-cobro { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #f3c2bc; color: var(--texto); text-decoration: none; font-weight: 600; }
+.pendiente-cobro strong { color: var(--peligro); }
+.gastos { margin-top: 14px; padding-top: 4px; }
+.gastos .pregunta { display: flex; justify-content: space-between; }
+.total-gastos { color: var(--peligro); }
+.gasto { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+.gasto button { min-height: 44px; width: 44px; padding: 0; }
+.nuevo-gasto { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; margin-top: 10px; }

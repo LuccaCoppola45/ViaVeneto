@@ -16,6 +16,7 @@ import {
   SesionNueva,
   CobroForm,
   CobroPoint,
+  PedidoHistorial,
   Resumen,
   EstadoPoint,
   TerminalPoint,
@@ -85,6 +86,8 @@ export class Api {
   pasarA = (pedidoId: number, usuarioId: number) =>
     this.pedir(this.http.put<PedidoDetalle>(`/api/pedidos/${pedidoId}/atiende`, { usuarioId }));
 
+  historial = (fecha: string) =>
+    this.pedir(this.http.get<PedidoHistorial[]>('/api/pedidos/historial', { params: { fecha } }));
   pedido = (id: number) => this.pedir(this.http.get<PedidoDetalle>(`/api/pedidos/${id}`));
   agregarItem = (pedidoId: number, productoId: number, cantidad = 1, media = false) =>
     this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/items`, { productoId, cantidad, media }));
@@ -117,9 +120,17 @@ export class Api {
   turno = (id: number) => this.pedir(this.http.get<Turno>(`/api/caja/turnos/${id}`));
   abrirTurno = (tipo: TipoTurno, responsable: string, fondoInicial: number) =>
     this.pedir(this.http.post<Turno>('/api/caja/turnos', { tipo, responsable, fondoInicial }));
+  anotarGasto = (descripcion: string, monto: number) =>
+    this.pedir(this.http.post<Turno>('/api/caja/gastos', { descripcion, monto }));
+  borrarGasto = (id: number) => this.pedir(this.http.delete<Turno>(`/api/caja/gastos/${id}`));
   cerrarTurno = (id: number, efectivoContado: number, observaciones: string) =>
     this.pedir(this.http.post<Turno>(`/api/caja/turnos/${id}/cerrar`, { efectivoContado, observaciones }));
 
+  /** null vuelve a cobrar lo consumido. */
+  acordarTotal = (pedidoId: number, monto: number | null) =>
+    this.pedir(this.http.put<PedidoDetalle>(`/api/pedidos/${pedidoId}/total`, { monto }));
+  eliminarPedido = (pedidoId: number, motivo: string) =>
+    this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/eliminar`, { motivo }));
   cerrarPedido = (pedidoId: number) => this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/cerrar`, {}));
 
   ajustarCategoria = (id: number, mediaPorcion: boolean) =>

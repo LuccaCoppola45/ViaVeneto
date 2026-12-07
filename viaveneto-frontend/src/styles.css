@@ -235,7 +235,7 @@ input, select {
 
 /* Cobro: descuento a elección para toda la mesa */
 .descuento-mesa { display: grid; gap: 8px; padding: 8px 0; }
-.descuento-mesa .fila { padding: 0; font-weight: 600; }
+.descuento-mesa .fila { padding: 0; font-weight: 600; flex-wrap: wrap; }
 .descuento-mesa strong { color: var(--libre); }
 .descuento-mesa .opciones, .descuento-mesa .otro { display: flex; gap: 8px; }
 .descuento-mesa .opciones button { flex: 1; }

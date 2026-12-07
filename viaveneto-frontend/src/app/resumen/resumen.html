@@ -25,6 +25,7 @@
     <div class="tarjeta"><span>Promedio por pedido</span><strong>{{ r.ticketPromedio | plata }}</strong></div>
     <div class="tarjeta"><span>Descuentos hechos</span><strong>{{ r.descuentos | plata }}</strong></div>
     <div class="tarjeta"><span>Propinas</span><strong>{{ r.propinas | plata }}</strong></div>
+    <div class="tarjeta"><span>Gastos del cajón</span><strong>{{ r.gastos | plata }}</strong></div>
   </section>
 
   @if (!r.pedidos) {
@@ -65,6 +66,18 @@
           }
         </section>
       </div>
+
+      @if (r.listaGastos.length) {
+        <section class="tarjeta">
+          <h2>Gastos</h2>
+          @for (g of r.listaGastos; track $index) {
+            <div class="fila">
+              <span>{{ g.descripcion }} <small>{{ g.fecha.slice(8, 10) }}/{{ g.fecha.slice(5, 7) }} {{ g.fecha.slice(11, 16) }}@if (g.quien) { · {{ g.quien }} }</small></span>
+              <strong>{{ g.monto | plata }}</strong>
+            </div>
+          }
+        </section>
+      }
 
       <section class="tarjeta">
         <h2>Lo que más sale</h2>

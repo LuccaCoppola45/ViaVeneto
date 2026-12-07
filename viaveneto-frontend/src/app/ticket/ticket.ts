@@ -32,7 +32,7 @@ import { PedidoDetalle } from '../comun/modelos';
         <div class="corte"></div>
         @if (p.descuento) {
           <div class="linea"><span>Subtotal</span><span>{{ p.subtotal | plata }}</span></div>
-          <div class="linea"><span>Descuento {{ p.descuentoPorcentaje }}%</span><span>-{{ p.descuento | plata }}</span></div>
+          <div class="linea"><span>{{ p.montoAcordado !== null ? 'Descuento' : 'Descuento ' + p.descuentoPorcentaje + '%' }}</span><span>-{{ p.descuento | plata }}</span></div>
         }
         <div class="linea grande"><span>TOTAL</span><span>{{ p.total | plata }}</span></div>
         @if (p.pagos.length) {

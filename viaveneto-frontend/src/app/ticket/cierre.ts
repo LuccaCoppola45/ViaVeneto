@@ -39,7 +39,13 @@ import { Turno } from '../comun/modelos';
         <div class="linea"><span>Propinas (aparte)</span><span>{{ t.resumen.propinas | plata }}</span></div>
         <div class="corte"></div>
         <div class="linea"><span>Cambio inicial</span><span>{{ t.fondoInicial | plata }}</span></div>
-        <div class="linea"><span>+ Efectivo vendido</span><span>{{ (t.efectivoEsperado - t.fondoInicial) | plata }}</span></div>
+        <div class="linea"><span>+ Efectivo vendido</span><span>{{ (t.efectivoEsperado - t.fondoInicial + t.totalGastos) | plata }}</span></div>
+        @if (t.totalGastos) {
+          <div class="linea"><span>− Gastos</span><span>{{ t.totalGastos | plata }}</span></div>
+          @for (g of t.gastos; track g.id) {
+            <div class="linea sub"><span>{{ g.descripcion }}</span><span>{{ g.monto | plata }}</span></div>
+          }
+        }
         <div class="linea grande"><span>Debería haber</span><span>{{ t.efectivoEsperado | plata }}</span></div>
         @if (t.efectivoContado !== null) {
           <div class="linea"><span>Contado</span><span>{{ t.efectivoContado | plata }}</span></div>

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -22,6 +24,12 @@ import lombok.RequiredArgsConstructor;
 public class PedidoController {
 
 	private final PedidoService pedidoService;
+
+	@GetMapping("/historial")
+	public List<PedidoHistorial> historial(
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate fecha) {
+		return pedidoService.historial(fecha);
+	}
 
 	@GetMapping("/sin-mesa")
 	public List<PedidoSinMesa> sinMesa() {
@@ -85,6 +93,16 @@ public class PedidoController {
 	@DeleteMapping("/{id}/pagos/{pagoId}")
 	public PedidoDetalle anularPago(@PathVariable Long id, @PathVariable Long pagoId) {
 		return pedidoService.anularPago(id, pagoId);
+	}
+
+	@PutMapping("/{id}/total")
+	public PedidoDetalle acordarTotal(@PathVariable Long id, @Valid @RequestBody CantidadForm.TotalAcordado form) {
+		return pedidoService.acordarTotal(id, form);
+	}
+
+	@PostMapping("/{id}/eliminar")
+	public PedidoDetalle eliminar(@PathVariable Long id, @Valid @RequestBody CantidadForm.Eliminar form) {
+		return pedidoService.eliminar(id, form);
 	}
 
 	@PostMapping("/{id}/cerrar")

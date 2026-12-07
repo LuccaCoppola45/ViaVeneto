@@ -1,0 +1,34 @@
+.titulo-con-ayuda .boton { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.dia-elegido { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.dia-elegido > button { width: 56px; padding: 0; font-size: 1.6rem; }
+.dia-elegido label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.nombre-dia { font-weight: 800; font-size: 1.15rem; }
+.nombre-dia::first-letter { text-transform: uppercase; }
+
+.cuentas { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.cuentas .alerta { color: var(--peligro); }
+.filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+.filtros button { flex: 0 0 auto; }
+
+.lista { display: grid; gap: 8px; }
+.actualizando { opacity: 0.55; }
+.renglon { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; color: var(--texto); text-decoration: none; padding: 12px; }
+.renglon.abierta { border: 2px solid var(--peligro); background: #fff4f2; }
+.renglon.liberada { opacity: 0.6; }
+.numero { font-weight: 800; color: var(--suave); text-align: center; font-variant-numeric: tabular-nums; }
+.que, .estado { display: flex; flex-direction: column; gap: 2px; }
+.estado { align-items: flex-end; text-align: right; }
+.que strong { font-size: 1.1rem; }
+small { color: var(--suave); }
+.monto { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.etiqueta { padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.etiqueta.verde { background: var(--libre-fondo); color: var(--libre); }
+.etiqueta.roja { background: #fde8e6; color: var(--peligro); }
+.etiqueta.gris { background: var(--fondo); color: var(--suave); }
+.sin-factura { color: #8a6400; font-weight: 700; }
+.vacio { color: var(--suave); }
+.con-acciones { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+.eliminar { width: 52px; padding: 0; font-size: 1.2rem; }
+.aclaracion { font-size: 1rem !important; color: var(--suave); }
+.motivo { width: 100%; margin-top: 8px; }
+button.peligro { background: var(--peligro); border-color: var(--peligro); color: #fff; }

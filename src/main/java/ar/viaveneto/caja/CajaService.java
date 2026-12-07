@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.viaveneto.caja.CajaDtos.AbrirTurno;
 import ar.viaveneto.caja.CajaDtos.CajaVista;
 import ar.viaveneto.caja.CajaDtos.CerrarTurno;
+import ar.viaveneto.caja.CajaDtos.GastoVista;
+import ar.viaveneto.caja.CajaDtos.NuevoGasto;
 import ar.viaveneto.caja.CajaDtos.PorMedio;
 import ar.viaveneto.caja.CajaDtos.Resumen;
 import ar.viaveneto.caja.CajaDtos.SinFacturar;
@@ -45,6 +47,7 @@ public class CajaService {
 
 	private final TurnoRepository turnos;
 	private final PagoRepository pagos;
+	private final GastoRepository gastos;
 	private final Clock reloj;
 
 	@Transactional(readOnly = true)
@@ -56,7 +59,7 @@ public class CajaService {
 				.toList();
 		TurnoVista abierto = vistas.stream().filter(v -> v.cerradoEn() == null).findFirst()
 				.orElseGet(() -> turnos.findFirstByCerradoEnIsNullOrderByAbiertoEnDesc()
-						.map(t -> vista(t, pagosDe(List.of(t.getId())).getOrDefault(t.getId(), List.of())))
+						.map(this::vista)
 						.orElse(null));
 		Resumen dia = resumir(pagosPorTurno.values().stream().flatMap(List::stream).toList());
 		return new CajaVista(abierto, vistas, dia, sugerencia());
@@ -76,12 +79,33 @@ public class CajaService {
 	public TurnoVista cerrar(Long turnoId, CerrarTurno form) {
 		Turno turno = buscar(turnoId);
 		turno.cerrar(Plata.redondear(form.efectivoContado()), form.observaciones(), ahora());
-		return vista(turno, pagosDe(List.of(turnoId)).getOrDefault(turnoId, List.of()));
+		return vista(turno);
 	}
 
 	@Transactional(readOnly = true)
 	public TurnoVista ver(Long turnoId) {
-		return vista(buscar(turnoId), pagosDe(List.of(turnoId)).getOrDefault(turnoId, List.of()));
+		return vista(buscar(turnoId));
+	}
+
+	/** Anota un gasto pagado con plata del cajón. Si no hay caja abierta, se abre sola (como al cobrar). */
+	@Transactional
+	public TurnoVista anotarGasto(NuevoGasto form, String quien) {
+		Turno turno = turnoParaCobrar(quien);
+		gastos.save(new Gasto(turno, form.descripcion(), Plata.redondear(form.monto()), ahora(), quien));
+		return vista(turno);
+	}
+
+	/** Por si se anotó mal: solo mientras el turno siga abierto. */
+	@Transactional
+	public TurnoVista borrarGasto(Long gastoId) {
+		Gasto gasto = gastos.findById(gastoId).orElseThrow(() -> new NoEncontradoException("Ese gasto ya no está."));
+		Turno turno = gasto.getTurno();
+		if (!turno.abierto()) {
+			throw new ReglaNegocioException("Ese gasto es de un turno que ya se cerró.");
+		}
+		gastos.delete(gasto);
+		gastos.flush();
+		return vista(turno);
 	}
 
 	/**
@@ -109,18 +133,25 @@ public class CajaService {
 		return new Sugerencia(tipo, fondo);
 	}
 
+	private TurnoVista vista(Turno turno) {
+		return vista(turno, pagosDe(List.of(turno.getId())).getOrDefault(turno.getId(), List.of()));
+	}
+
 	private TurnoVista vista(Turno turno, List<Pago> delTurno) {
 		Resumen resumen = resumir(delTurno);
+		List<GastoVista> delTurnoGastos = turno.getId() == null ? List.of()
+				: gastos.findByTurnos(List.of(turno.getId())).stream().map(GastoVista::de).toList();
+		BigDecimal totalGastos = delTurnoGastos.stream().map(GastoVista::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal efectivo = resumen.porMedio().stream()
 				.filter(m -> m.medio() == MedioPago.EFECTIVO)
 				.map(PorMedio::monto)
 				.findFirst()
 				.orElse(BigDecimal.ZERO);
-		BigDecimal esperado = turno.getFondoInicial().add(efectivo);
+		BigDecimal esperado = turno.getFondoInicial().add(efectivo).subtract(totalGastos);
 		BigDecimal diferencia = turno.getEfectivoContado() == null ? null : turno.getEfectivoContado().subtract(esperado);
 		return new TurnoVista(turno.getId(), turno.getTipo(), turno.getResponsable(), turno.isAutomatico(),
 				turno.getAbiertoEn(), turno.getCerradoEn(), turno.getFondoInicial(), resumen, esperado,
-				turno.getEfectivoContado(), diferencia, turno.getObservaciones());
+				turno.getEfectivoContado(), diferencia, turno.getObservaciones(), delTurnoGastos, totalGastos);
 	}
 
 	private Resumen resumir(List<Pago> lista) {

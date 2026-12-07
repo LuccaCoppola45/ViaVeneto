@@ -76,6 +76,10 @@ export type PedidoDetalle = {
   saldo: number;
   /** Ya se hizo la factura en la registradora fiscal. */
   facturado: boolean;
+  /** Total a elección que se le cobra a la mesa (en vez de un porcentaje). */
+  montoAcordado: number | null;
+  /** Si se eliminó por haberse cargado por error, por qué. */
+  motivoEliminado: string | null;
 };
 
 export type CobroForm = { medio: MedioPago; monto: number; propina: number; recibido: number | null };
@@ -120,13 +124,18 @@ export type Turno = {
   cerradoEn: string | null;
   fondoInicial: number;
   resumen: ResumenCaja;
-  /** Cambio inicial + ventas en efectivo. */
+  /** Cambio inicial + ventas en efectivo − gastos. */
   efectivoEsperado: number;
   efectivoContado: number | null;
   /** Positivo sobra, negativo falta. */
   diferencia: number | null;
   observaciones: string | null;
+  /** Lo que se sacó del cajón para pagar cosas (hielo, pan…). */
+  gastos: Gasto[];
+  totalGastos: number;
 };
+
+export type Gasto = { id: number; descripcion: string; monto: number; fecha: string; quien: string | null };
 
 export type Caja = {
   turnoAbierto: Turno | null;
@@ -227,10 +236,33 @@ export type Resumen = {
   ticketPromedio: number;
   descuentos: number;
   propinas: number;
+  gastos: number;
+  listaGastos: { fecha: string; descripcion: string; monto: number; quien: string | null }[];
   porDia: { fecha: string; ventas: number; pedidos: number }[];
   porTipo: { tipo: TipoPedido; ventas: number; pedidos: number }[];
   porMedio: { medio: MedioPago; monto: number }[];
   porPersona: { nombre: string; pedidos: number; ventas: number; propinas: number }[];
   masVendidos: { nombre: string; unidades: number; importe: number }[];
   menosVendidos: { nombre: string; unidades: number; importe: number }[];
+};
+
+/** Un renglón del historial del día (para repasar las mesas al cerrar la caja). */
+export type PedidoHistorial = {
+  id: number;
+  tipo: TipoPedido;
+  titulo: string;
+  estado: EstadoPedido;
+  atiendeNombre: string | null;
+  abiertoEn: string;
+  cerradoEn: string | null;
+  unidades: number;
+  total: number;
+  pagado: number;
+  saldo: number;
+  propinas: number;
+  descuentoPorcentaje: number;
+  facturado: boolean;
+  medios: MedioPago[];
+  montoAcordado: number | null;
+  motivoEliminado: string | null;
 };

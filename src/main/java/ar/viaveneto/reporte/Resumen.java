@@ -19,12 +19,18 @@ public record Resumen(
 		BigDecimal ticketPromedio,
 		BigDecimal descuentos,
 		BigDecimal propinas,
+		/** Lo que se sacó del cajón para pagar cosas (hielo, pan…). */
+		BigDecimal gastos,
+		List<Gasto> listaGastos,
 		List<Dia> porDia,
 		List<PorTipo> porTipo,
 		List<PorMedio> porMedio,
 		List<Persona> porPersona,
 		List<Plato> masVendidos,
 		List<Plato> menosVendidos) {
+
+	public record Gasto(java.time.LocalDateTime fecha, String descripcion, BigDecimal monto, String quien) {
+	}
 
 	public record Dia(LocalDate fecha, BigDecimal ventas, int pedidos) {
 	}

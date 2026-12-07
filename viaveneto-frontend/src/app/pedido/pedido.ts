@@ -216,6 +216,8 @@ export class PedidoPagina implements OnInit, OnDestroy {
       this.pedido.set(pedido);
       this.carta.set(carta);
       this.personas.set(personas);
+      // Una mesa ya cerrada se abre mostrando lo que consumieron (por ejemplo, desde el historial)
+      if (pedido.estado !== 'ABIERTO') this.vista.set('cuenta');
     } catch (error) {
       this.avisos.error((error as Error).message);
     }

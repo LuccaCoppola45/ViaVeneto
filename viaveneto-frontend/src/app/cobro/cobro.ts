@@ -56,6 +56,8 @@ export class Cobro implements OnInit {
   protected readonly cobrada = computed(() => this.pedido()?.estado === 'CERRADO');
   /** El porcentaje que se está escribiendo en "Otro %" (por ejemplo, 15 para un cliente de siempre). */
   protected readonly otroDescuento = signal<number | null>(null);
+  /** "Se lo dejo en $45.000": el total que se le quiere cobrar a la mesa. */
+  protected readonly otroTotal = signal<number | null>(null);
 
   protected readonly aPagar = computed(() => (this.monto() ?? 0) + (this.propina() ?? 0));
   protected readonly vuelto = computed(() => {
@@ -140,6 +142,21 @@ export class Cobro implements OnInit {
 
   protected escribirOtroDescuento(valor: string) {
     this.otroDescuento.set(valor === '' ? null : Number(valor));
+  }
+
+  protected async cobrarOtroTotal() {
+    const total = this.otroTotal();
+    if (total === null) return;
+    if (!Number.isFinite(total) || total < 0) {
+      this.avisos.error('Poné cuánto le querés cobrar.');
+      return;
+    }
+    await this.trabajar(async () => {
+      this.actualizar(await this.api.acordarTotal(this.id(), total));
+      this.otroTotal.set(null);
+      this.recalcularMonto();
+      this.avisos.ok(`Total a cobrar: $ ${total.toLocaleString('es-AR')}`);
+    });
   }
 
   /** 0 lo saca. Cualquier porcentaje entero entre 1 y 100 se aplica a toda la mesa. */

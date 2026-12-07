@@ -26,6 +26,7 @@ export const AYUDA = {
     lineas: [
       'A la izquierda está la cuenta: cuánto consumieron, el descuento y cuánto falta cobrar.',
       'Descuento: "10% efectivo", o poné cualquier porcentaje en "Otro %" y tocá Aplicar. "Sin" lo saca.',
+      'Para cobrar un total a elección ("se lo dejo en $45.000"), ponelo en "Cobrar otro total" y tocá Aplicar.',
       'Si pagan todo junto, elegí con qué pagan y tocá Cobrar.',
       'Para dividir la cuenta: "Partes iguales" o "Cada uno lo suyo", y cobrás de a una persona.',
       'Con efectivo, tocá el billete con el que pagan y el sistema te dice el vuelto.',
@@ -40,7 +41,9 @@ export const AYUDA = {
       'La caja se abre sola con el primer cobro. Si querés, la abrís antes con "Abrir caja" poniendo el cambio que hay en el cajón.',
       'Al terminar, tocá "Cerrar turno", contá el efectivo del cajón y ponelo: te dice si sobra o falta.',
       'Las propinas se muestran aparte porque no son venta.',
+      'Si sacan plata del cajón para pagar algo (hielo, pan), anotalo en "Gastos": se resta de lo que tiene que haber.',
       'La lista amarilla son los pedidos que todavía no se facturaron en la registradora.',
+      'Si la caja no cierra, "📋 Historial de mesas" muestra todas las mesas del día para encontrar la que falta.',
     ],
   },
   stock: {
@@ -68,6 +71,17 @@ export const AYUDA = {
       'Arrastrá las mesas y las cosas del local (puerta, barra, escalera) a su lugar.',
       'Tocá una mesa y usá ↻ para ponerla vertical u horizontal.',
       'Cuando quede como el local, tocá "Guardar cambios".',
+    ],
+  },
+  historial: {
+    titulo: 'Historial de mesas',
+    lineas: [
+      'Muestra todas las mesas y pedidos del día, numerados en el orden en que se abrieron.',
+      'Sirve para repasarlas contra el cuaderno cuando la caja no cierra.',
+      'En rojo están las que quedaron sin cobrar. "Sin facturar" son las cobradas que falta pasar por la registradora.',
+      'Tocá una mesa para ver qué consumió, cómo pagó o para volver a imprimir el ticket.',
+      'Si un pedido se cargó por error (una mesa repetida), con 🗑️ lo eliminás: deja de contar en la caja. No se puede si la caja donde se cobró ya se cerró.',
+      'Con ‹ y › o el calendario mirás otros días. Las que siguen abiertas de días anteriores aparecen siempre.',
     ],
   },
   resumen: {

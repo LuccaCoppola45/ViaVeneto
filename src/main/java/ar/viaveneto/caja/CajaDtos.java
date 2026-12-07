@@ -41,12 +41,27 @@ public final class CajaDtos {
 			LocalDateTime cerradoEn,
 			BigDecimal fondoInicial,
 			Resumen resumen,
-			/** Cambio inicial + ventas en efectivo: lo que tendría que haber en el cajón. */
+			/** Cambio inicial + ventas en efectivo − gastos: lo que tendría que haber en el cajón. */
 			BigDecimal efectivoEsperado,
 			BigDecimal efectivoContado,
 			/** Contado menos esperado: positivo sobra, negativo falta. */
 			BigDecimal diferencia,
-			String observaciones) {
+			String observaciones,
+			List<GastoVista> gastos,
+			BigDecimal totalGastos) {
+	}
+
+	public record GastoVista(Long id, String descripcion, BigDecimal monto, LocalDateTime fecha, String quien) {
+		static GastoVista de(Gasto g) {
+			return new GastoVista(g.getId(), g.getDescripcion(), g.getMonto(), g.getFecha(), g.getQuien());
+		}
+	}
+
+	public record NuevoGasto(
+			@NotBlank(message = "Poné en qué se gastó (por ejemplo, bolsa de hielo).")
+			@Size(max = 80, message = "La descripción es muy larga (máximo 80 letras).") String descripcion,
+			@NotNull(message = "Poné cuánto se gastó.")
+			@DecimalMin(value = "1", message = "Poné cuánto se gastó.") BigDecimal monto) {
 	}
 
 	/** Lo que propone la pantalla al abrir un turno. */

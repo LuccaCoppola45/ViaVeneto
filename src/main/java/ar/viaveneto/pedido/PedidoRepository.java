@@ -49,6 +49,16 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 			""")
 	List<Pedido> findCerradosEntre(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
 
+	/** Todo lo que se abrió o se cerró ese día, más lo que siga abierto de antes (para el historial). */
+	@Query("""
+			select p from Pedido p left join fetch p.mesa left join fetch p.atiende
+			where (p.abiertoEn >= :desde and p.abiertoEn < :hasta)
+				or (p.cerradoEn >= :desde and p.cerradoEn < :hasta)
+				or p.estado = ar.viaveneto.pedido.EstadoPedido.ABIERTO
+			order by p.abiertoEn
+			""")
+	List<Pedido> findDelDia(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
+
 	/** Bloquea el pedido mientras se modifica, por si dos personas cargan la misma mesa a la vez. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select p from Pedido p where p.id = :id")

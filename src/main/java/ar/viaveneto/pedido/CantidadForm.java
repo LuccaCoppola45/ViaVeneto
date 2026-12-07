@@ -39,6 +39,13 @@ public final class CantidadForm {
 			@Size(max = 60, message = "El nombre es muy largo (máximo 60 letras).") String cliente) {
 	}
 
+	/** El total a cobrarle a la mesa; null vuelve a lo consumido. */
+	public record TotalAcordado(@DecimalMin(value = "0", message = "El total no puede ser negativo.") BigDecimal monto) {
+	}
+
+	public record Eliminar(@Size(max = 120, message = "El motivo es muy largo (máximo 120 letras).") String motivo) {
+	}
+
 	public record Facturado(boolean facturado) {
 	}
 

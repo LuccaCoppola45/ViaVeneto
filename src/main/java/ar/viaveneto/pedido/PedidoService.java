@@ -59,6 +59,14 @@ public class PedidoService {
 		return PedidoDetalle.de(pedidos.save(Pedido.sinMesa(form.tipo(), form.cliente(), usuario(usuarioId), ahora())));
 	}
 
+	/** Todas las mesas y pedidos de un día (y los que sigan abiertos), en el orden en que se abrieron. */
+	@Transactional(readOnly = true)
+	public List<PedidoHistorial> historial(java.time.LocalDate fecha) {
+		return pedidos.findDelDia(fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay()).stream()
+				.map(PedidoHistorial::de)
+				.toList();
+	}
+
 	@Transactional(readOnly = true)
 	public List<PedidoSinMesa> sinMesaEnCurso() {
 		return pedidos.findSinMesaEnCurso().stream().map(PedidoSinMesa::de).toList();
@@ -141,6 +149,30 @@ public class PedidoService {
 	}
 
 	/** Registra un pago en el turno de caja abierto (si no hay ninguno, lo abre solo). */
+	@Transactional
+	public PedidoDetalle acordarTotal(Long pedidoId, CantidadForm.TotalAcordado form) {
+		Pedido pedido = paraActualizar(pedidoId);
+		pedido.acordarTotal(form.monto());
+		return guardar(pedido);
+	}
+
+	/**
+	 * Elimina un pedido cargado por error: devuelve el stock y saca sus pagos de la caja.
+	 * No se puede si alguno de sus pagos ya está en un turno cerrado (esa caja ya se contó).
+	 */
+	@Transactional
+	public PedidoDetalle eliminar(Long pedidoId, CantidadForm.Eliminar form) {
+		Pedido pedido = paraActualizar(pedidoId);
+		if (pedido.getPagos().stream().anyMatch(p -> !p.getTurno().abierto())) {
+			throw new ReglaNegocioException("Ese pedido se cobró en un turno de caja que ya se cerró: no se puede eliminar.");
+		}
+		if (pedido.getEstado() != EstadoPedido.ANULADO) {
+			pedido.getItems().forEach(item -> stockService.consumir(item.getProducto(), -item.getCantidad()));
+		}
+		pedido.eliminar(form == null ? null : form.motivo(), ahora());
+		return guardar(pedido);
+	}
+
 	@Transactional
 	public PedidoDetalle cobrar(Long pedidoId, CantidadForm.Cobro form) {
 		return cobrar(pedidoId, form, null);

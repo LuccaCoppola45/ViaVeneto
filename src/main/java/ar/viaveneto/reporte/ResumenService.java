@@ -35,6 +35,7 @@ public class ResumenService {
 
 	private final PedidoRepository pedidos;
 	private final CartaService cartaService;
+	private final ar.viaveneto.caja.GastoRepository gastos;
 
 	@Transactional(readOnly = true)
 	public Resumen entre(LocalDate desde, LocalDate hasta) {
@@ -76,10 +77,15 @@ public class ResumenService {
 			}
 		}
 
+		List<Resumen.Gasto> listaGastos = gastos.findEntre(desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay()).stream()
+				.map(g -> new Resumen.Gasto(g.getFecha(), g.getDescripcion(), g.getMonto(), g.getQuien()))
+				.toList();
+		BigDecimal totalGastos = listaGastos.stream().map(Resumen.Gasto::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+
 		int cantidad = cerrados.size();
 		return new Resumen(desde, hasta, ventas, cantidad,
 				cantidad == 0 ? BigDecimal.ZERO : ventas.divide(BigDecimal.valueOf(cantidad), 0, RoundingMode.HALF_UP),
-				descuentos, propinas,
+				descuentos, propinas, totalGastos, listaGastos,
 				porDia.entrySet().stream().map(e -> new Resumen.Dia(e.getKey(), e.getValue().ventas, e.getValue().pedidos)).toList(),
 				porTipo.entrySet().stream().map(e -> new Resumen.PorTipo(e.getKey(), e.getValue().ventas, e.getValue().pedidos)).toList(),
 				porMedio.entrySet().stream().map(e -> new Resumen.PorMedio(e.getKey(), e.getValue())).toList(),

@@ -28,7 +28,10 @@ public record PedidoDetalle(
 		/** Lo que falta cobrar. */
 		BigDecimal saldo,
 		/** Ya se hizo la factura en la registradora. */
-		boolean facturado) {
+		boolean facturado,
+		/** El total a elección que se le cobra a la mesa (null si no hay). */
+		BigDecimal montoAcordado,
+		String motivoEliminado) {
 
 	public record Item(Long id, Long productoId, String nombre, String nota, BigDecimal precioUnitario, int cantidad,
 			BigDecimal subtotal, boolean media) {
@@ -54,6 +57,6 @@ public record PedidoDetalle(
 				pedido.getCliente(), pedido.getEntrega(), atiendeId, atiendeNombre,
 				pedido.getAbiertoEn(), pedido.getCerradoEn(), items, pedido.subtotal(), pedido.getDescuentoPorcentaje(),
 				pedido.descuento(), pedido.total(), pagos, pedido.pagado(), pedido.saldo(),
-				pedido.isFacturado());
+				pedido.isFacturado(), pedido.getMontoAcordado(), pedido.getMotivoEliminado());
 	}
 }

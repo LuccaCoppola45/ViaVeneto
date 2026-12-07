@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Ayuda } from '../comun/ayuda';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
 import { PlataPipe } from '../comun/formato';
 import { MEDIOS, nombreTurno } from '../comun/medios';
-import { Caja, MedioPago, ResumenCaja, TipoTurno, Turno } from '../comun/modelos';
+import { Caja, MedioPago, PedidoHistorial, ResumenCaja, TipoTurno, Turno } from '../comun/modelos';
 import { refrescarCadaRato } from '../comun/refresco';
 import { abrirCierreDeTurno } from '../ticket/abrir-ticket';
 
@@ -14,7 +15,7 @@ const RESPONSABLES = ['Abuela', 'Mamá', 'Lucca'];
 
 @Component({
   selector: 'app-caja',
-  imports: [PlataPipe, DatePipe, Ayuda],
+  imports: [PlataPipe, DatePipe, Ayuda, RouterLink],
   styleUrl: './caja.css',
   templateUrl: './caja.html',
 })
@@ -38,6 +39,12 @@ export class CajaPagina {
   protected readonly cerrando = signal(false);
   protected readonly contado = signal<number | null>(null);
   protected readonly observaciones = signal('');
+  // Gastos
+  protected readonly gastoDescripcion = signal('');
+  protected readonly gastoMonto = signal<number | null>(null);
+
+  /** Mesas y pedidos que siguen abiertos con algo cargado: si ya se fueron, la caja no va a dar. */
+  protected readonly sinCobrar = signal<PedidoHistorial[]>([]);
   protected readonly recienCerrado = signal<Turno | null>(null);
 
   protected readonly abierto = computed(() => this.caja()?.turnoAbierto ?? null);
@@ -54,6 +61,27 @@ export class CajaPagina {
 
   protected montoDe(resumen: ResumenCaja, medio: MedioPago) {
     return resumen.porMedio.find((m) => m.medio === medio) ?? { monto: 0, cobros: 0 };
+  }
+
+  protected async anotarGasto() {
+    const descripcion = this.gastoDescripcion().trim();
+    const monto = this.gastoMonto();
+    if (!descripcion || !monto) return;
+    await this.trabajar(async () => {
+      await this.api.anotarGasto(descripcion, monto);
+      this.avisos.ok(`Gasto anotado: ${descripcion}`);
+      this.gastoDescripcion.set('');
+      this.gastoMonto.set(null);
+      await this.cargar(false);
+    });
+  }
+
+  protected async borrarGasto(id: number) {
+    if (!confirm('¿Borrar este gasto? Usalo solo si se anotó mal.')) return;
+    await this.trabajar(async () => {
+      await this.api.borrarGasto(id);
+      await this.cargar(false);
+    });
   }
 
   protected escribirNumero(destino: 'fondo' | 'contado', valor: string) {
@@ -73,10 +101,18 @@ export class CajaPagina {
     });
   }
 
-  protected empezarCierre() {
+  protected async empezarCierre() {
     this.contado.set(null);
     this.observaciones.set('');
     this.cerrando.set(true);
+    try {
+      const hoy = new Date();
+      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      const delDia = await this.api.historial(fecha);
+      this.sinCobrar.set(delDia.filter((p) => p.estado === 'ABIERTO' && p.unidades > 0));
+    } catch {
+      this.sinCobrar.set([]); // si falla, se cierra igual: es solo un aviso
+    }
   }
 
   protected async cerrar() {

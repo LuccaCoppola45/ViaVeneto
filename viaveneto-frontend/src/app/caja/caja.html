@@ -1,4 +1,6 @@
-<div class="titulo-con-ayuda"><h1>Caja</h1><app-ayuda pantalla="caja" /></div>
+<div class="titulo-con-ayuda"><h1>Caja</h1><app-ayuda pantalla="caja" />
+  <a class="boton historial" routerLink="/caja/historial">📋 Historial de mesas</a>
+</div>
 
 @if (!caja()) {
   <p class="cargando">Cargando…</p>
@@ -61,16 +63,48 @@
       <div class="cajon">
         En el cajón tendría que haber
         <strong>{{ t.efectivoEsperado | plata }}</strong>
-        <span class="suave">({{ t.fondoInicial | plata }} de cambio + {{ (t.efectivoEsperado - t.fondoInicial) | plata }} cobrado en efectivo, sin propinas)</span>
+        <span class="suave">({{ t.fondoInicial | plata }} de cambio + {{ (t.efectivoEsperado - t.fondoInicial + t.totalGastos) | plata }} cobrado en efectivo, sin propinas@if (t.totalGastos) { − {{ t.totalGastos | plata }} de gastos})</span>
+      </div>
+
+      <div class="gastos">
+        <p class="pregunta">💸 Gastos con plata del cajón @if (t.totalGastos) { <span class="total-gastos">− {{ t.totalGastos | plata }}</span> }</p>
+        @for (g of t.gastos; track g.id) {
+          <div class="gasto">
+            <span>{{ g.descripcion }} <small class="suave">{{ g.fecha.slice(11, 16) }}@if (g.quien) { · {{ g.quien }} }</small></span>
+            <strong>{{ g.monto | plata }}</strong>
+            <button (click)="borrarGasto(g.id)" [disabled]="trabajando()" [attr.aria-label]="'Borrar el gasto ' + g.descripcion">✕</button>
+          </div>
+        } @empty {
+          <p class="suave">Si sacan plata del cajón para pagar algo (hielo, pan, verdura), anotalo acá así la caja da.</p>
+        }
+        <div class="nuevo-gasto">
+          <input [value]="gastoDescripcion()" (input)="gastoDescripcion.set($any($event.target).value)" maxlength="80"
+                 placeholder="¿En qué? Ej: bolsa de hielo" aria-label="En qué se gastó" />
+          <input type="number" inputmode="numeric" min="1" [value]="gastoMonto() ?? ''" placeholder="$"
+                 (input)="gastoMonto.set($any($event.target).value === '' ? null : +$any($event.target).value)" aria-label="Cuánto se gastó" />
+          <button class="primario" [disabled]="!gastoDescripcion().trim() || !gastoMonto() || trabajando()" (click)="anotarGasto()">Anotar</button>
+        </div>
       </div>
 
       @if (cerrando()) {
         <div class="cierre">
+          @if (sinCobrar().length) {
+            <div class="sin-cobrar">
+              <p><strong>⚠️ {{ sinCobrar().length === 1 ? 'Queda 1 mesa sin cobrar' : 'Quedan ' + sinCobrar().length + ' mesas sin cobrar' }}.</strong>
+                Si ya se fueron, cobralas antes de cerrar o la caja no va a dar.</p>
+              @for (p of sinCobrar(); track p.id) {
+                <a class="pendiente-cobro" [routerLink]="['/pedidos', p.id, 'cobrar']">
+                  <span>{{ p.titulo }}@if (p.atiendeNombre) { · {{ p.atiendeNombre }} }</span>
+                  <strong>Falta {{ p.saldo | plata }} ›</strong>
+                </a>
+              }
+            </div>
+          }
           <label class="campo">¿Cuánta plata en efectivo contaste en el cajón?
             <input type="number" inputmode="numeric" min="0" [value]="contado() ?? ''" (input)="escribirNumero('contado', $any($event.target).value)" />
           </label>
           @if (t.resumen.sinFacturar.length) {
-            <p class="aviso-facturar">Ojo: quedan {{ t.resumen.sinFacturar.length }} pedidos sin facturar. Revisalos arriba antes de cerrar.</p>
+            <p class="aviso-facturar">Ojo: {{ t.resumen.sinFacturar.length === 1 ? 'queda 1 pedido' : 'quedan ' + t.resumen.sinFacturar.length + ' pedidos' }} sin facturar. Revisalos arriba antes de cerrar.</p>
           }
           @if (diferencia() !== null) {
             <p class="diferencia" [class.falta]="diferencia()! < 0" [class.sobra]="diferencia()! > 0">

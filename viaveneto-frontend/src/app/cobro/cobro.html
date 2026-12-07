@@ -35,10 +35,11 @@
         @if (p.tipo !== 'DELIVERY') {
         <div class="descuento-mesa">
           <div class="fila"><span>Descuento</span>
-            @if (p.descuento) { <strong>{{ p.descuentoPorcentaje }}% · − {{ p.descuento | plata }}</strong> } @else { <span>Sin descuento</span> }
+            @if (p.montoAcordado !== null) { <strong>Total a elección · − {{ p.descuento | plata }}</strong> }
+            @else if (p.descuento) { <strong>{{ p.descuentoPorcentaje }}% · − {{ p.descuento | plata }}</strong> } @else { <span>Sin descuento</span> }
           </div>
           <div class="opciones">
-            <button [class.elegido]="!p.descuentoPorcentaje" [disabled]="trabajando() || !!cobroPoint()" (click)="ponerDescuento(0)">Sin</button>
+            <button [class.elegido]="!p.descuentoPorcentaje && p.montoAcordado === null" [disabled]="trabajando() || !!cobroPoint()" (click)="ponerDescuento(0)">Sin</button>
             <button [class.elegido]="p.descuentoPorcentaje === DESCUENTO_EFECTIVO" [disabled]="trabajando() || !!cobroPoint()"
                     (click)="ponerDescuento(DESCUENTO_EFECTIVO)">{{ DESCUENTO_EFECTIVO }}% efectivo</button>
           </div>
@@ -47,6 +48,12 @@
                    [value]="otroDescuento() ?? ''" (input)="escribirOtroDescuento($any($event.target).value)"
                    (keyup.enter)="ponerDescuento(otroDescuento())" />
             <button [disabled]="otroDescuento() === null || trabajando() || !!cobroPoint()" (click)="ponerDescuento(otroDescuento())">Aplicar</button>
+          </div>
+          <div class="otro">
+            <input type="number" inputmode="numeric" min="0" placeholder="Cobrar otro total $" aria-label="Cobrar otro total"
+                   [value]="otroTotal() ?? ''" (input)="otroTotal.set($any($event.target).value === '' ? null : +$any($event.target).value)"
+                   (keyup.enter)="cobrarOtroTotal()" />
+            <button [disabled]="otroTotal() === null || trabajando() || !!cobroPoint()" (click)="cobrarOtroTotal()">Aplicar</button>
           </div>
         </div>
         }

@@ -92,6 +92,14 @@ public class Pedido {
 	@ColumnDefault("0")
 	private int descuentoPorcentaje;
 
+	/** Cuando se cobra un total a elección ("se lo dejo en $45.000") en vez de un porcentaje. */
+	@Column(precision = 12, scale = 2)
+	private BigDecimal montoAcordado;
+
+	/** Por qué se eliminó, si se cargó por error. */
+	@Column(length = 120)
+	private String motivoEliminado;
+
 	public static Pedido deMesa(Mesa mesa, Usuario atiende, LocalDateTime ahora) {
 		Pedido pedido = nuevo(TipoPedido.MESA, atiende, ahora);
 		pedido.mesa = mesa;
@@ -155,6 +163,8 @@ public class Pedido {
 	/** Si el producto ya estaba cargado igual (entero o media, sin nota) suma unidades en la misma línea. */
 	public void agregar(Producto producto, int unidades, boolean media) {
 		verificarAbierto();
+		// Si cambia lo consumido, el total acordado ya no vale: se vuelve a acordar al cobrar
+		this.montoAcordado = null;
 		items.stream()
 				.filter(item -> item.getProducto().getId().equals(producto.getId()) && item.isMedia() == media
 						&& item.getNota() == null)
@@ -192,6 +202,7 @@ public class Pedido {
 	/** Con cantidad 0 la línea se borra. */
 	public void cambiarCantidad(Long itemId, int cantidad) {
 		verificarAbierto();
+		this.montoAcordado = null;
 		ItemPedido item = buscarItem(itemId);
 		if (cantidad == 0) {
 			items.remove(item);
@@ -204,7 +215,41 @@ public class Pedido {
 	public void aplicarDescuento(int porcentaje) {
 		verificarAbierto();
 		this.descuentoPorcentaje = porcentaje;
+		this.montoAcordado = null;
 		verificarQueNoSeCobroDeMas();
+	}
+
+	/** Cobrarle a la mesa un total a elección (menor o igual a lo consumido). null lo saca. */
+	public void acordarTotal(BigDecimal monto) {
+		verificarAbierto();
+		if (monto == null) {
+			this.montoAcordado = null;
+			return;
+		}
+		BigDecimal redondeado = Plata.redondear(monto);
+		if (redondeado.signum() < 0) {
+			throw new ReglaNegocioException("El total no puede ser negativo.");
+		}
+		if (redondeado.compareTo(subtotal()) > 0) {
+			throw new ReglaNegocioException("Consumieron " + Plata.formato(subtotal())
+					+ ". Para cobrar más, agregá al pedido lo que falta.");
+		}
+		this.montoAcordado = redondeado;
+		this.descuentoPorcentaje = 0;
+		verificarQueNoSeCobroDeMas();
+	}
+
+	/** Para un pedido que se cargó por error: deja de contar en la caja y en las ventas. */
+	public void eliminar(String motivo, LocalDateTime ahora) {
+		if (estado == EstadoPedido.ANULADO) {
+			throw new ReglaNegocioException("Este pedido ya estaba eliminado.");
+		}
+		pagos.clear();
+		this.estado = EstadoPedido.ANULADO;
+		this.motivoEliminado = motivo == null || motivo.isBlank() ? "Cargado por error" : motivo.trim();
+		if (cerradoEn == null) {
+			this.cerradoEn = ahora;
+		}
 	}
 
 	/** Cobra una parte (o todo). Cuando no falta nada, el pedido se cierra solo. */
@@ -263,6 +308,9 @@ public class Pedido {
 	}
 
 	public BigDecimal descuento() {
+		if (montoAcordado != null) {
+			return subtotal().subtract(montoAcordado).max(BigDecimal.ZERO);
+		}
 		return Plata.porcentaje(subtotal(), descuentoPorcentaje);
 	}
 

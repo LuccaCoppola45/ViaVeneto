@@ -122,7 +122,7 @@
       }
       @if (pedido()!.descuento) {
         <div class="linea-total"><span>Subtotal</span><span>{{ pedido()!.subtotal | plata }}</span></div>
-        <div class="linea-total"><span>Descuento {{ pedido()!.descuentoPorcentaje }}%</span><span>− {{ pedido()!.descuento | plata }}</span></div>
+        <div class="linea-total"><span>{{ pedido()!.montoAcordado !== null ? 'Descuento (total a elección)' : 'Descuento ' + pedido()!.descuentoPorcentaje + '%' }}</span><span>− {{ pedido()!.descuento | plata }}</span></div>
       }
       <div class="total">
         <span>Total</span>
