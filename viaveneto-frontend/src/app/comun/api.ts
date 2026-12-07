@@ -89,8 +89,8 @@ export class Api {
   historial = (fecha: string) =>
     this.pedir(this.http.get<PedidoHistorial[]>('/api/pedidos/historial', { params: { fecha } }));
   pedido = (id: number) => this.pedir(this.http.get<PedidoDetalle>(`/api/pedidos/${id}`));
-  agregarItem = (pedidoId: number, productoId: number, cantidad = 1, media = false) =>
-    this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/items`, { productoId, cantidad, media }));
+  agregarItem = (pedidoId: number, productoId: number, cantidad = 1, media = false, salsaId: number | null = null) =>
+    this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/items`, { productoId, cantidad, media, salsaId }));
   cambiarCantidad = (pedidoId: number, itemId: number, cantidad: number) =>
     this.pedir(this.http.put<PedidoDetalle>(`/api/pedidos/${pedidoId}/items/${itemId}`, { cantidad }));
   ponerNota = (pedidoId: number, itemId: number, nota: string, soloUna: boolean) =>
@@ -133,8 +133,9 @@ export class Api {
     this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/eliminar`, { motivo }));
   cerrarPedido = (pedidoId: number) => this.pedir(this.http.post<PedidoDetalle>(`/api/pedidos/${pedidoId}/cerrar`, {}));
 
-  ajustarCategoria = (id: number, mediaPorcion: boolean) =>
-    this.pedir(this.http.put<void>(`/api/carta/categorias/${id}`, { mediaPorcion }));
+  /** Lo que no se manda queda como estaba. */
+  ajustarCategoria = (id: number, ajuste: { mediaPorcion?: boolean; pideSalsa?: boolean; esSalsa?: boolean }) =>
+    this.pedir(this.http.put<void>(`/api/carta/categorias/${id}`, ajuste));
   moverCategoria = (id: number, direccion: -1 | 1) =>
     this.pedir(this.http.post<void>(`/api/carta/categorias/${id}/mover`, { direccion }));
   carta = (soloActivos = true) => this.pedir(this.http.get<Categoria[]>('/api/carta', { params: { soloActivos } }));

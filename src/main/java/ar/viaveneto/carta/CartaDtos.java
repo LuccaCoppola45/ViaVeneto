@@ -26,10 +26,12 @@ public final class CartaDtos {
 		}
 	}
 
-	public record CategoriaVista(Long id, String nombre, int orden, boolean mediaPorcion, List<ProductoVista> productos) {
+	public record CategoriaVista(Long id, String nombre, int orden, boolean mediaPorcion, boolean pideSalsa, boolean esSalsa,
+			List<ProductoVista> productos) {
 	}
 
-	public record AjusteCategoria(boolean mediaPorcion) {
+	/** Lo que no viene (null) queda como estaba. */
+	public record AjusteCategoria(Boolean mediaPorcion, Boolean pideSalsa, Boolean esSalsa) {
 	}
 
 	/** -1 para subirla un lugar, +1 para bajarla. */

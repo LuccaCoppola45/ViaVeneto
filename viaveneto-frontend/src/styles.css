@@ -217,9 +217,10 @@ input, select {
 .producto-caja > button.media { min-height: 48px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* Pedido: buscador y categorías pegados arriba mientras se desliza la lista de platos */
-.cabecera-carta {
-  position: sticky; top: var(--alto-encabezado, 0px); z-index: 5;
-  display: grid; gap: 8px; padding: 8px 0; background: var(--fondo, #f4f1ec);
+.cabecera-carta { display: grid; gap: 8px; padding: 8px 0; background: var(--fondo, #f4f1ec); }
+/* En celular y tablet queda pegada arriba; en la compu se ven todas las categorías y no hace falta */
+@media (max-width: 899px) {
+  .cabecera-carta { position: sticky; top: var(--alto-encabezado, 0px); z-index: 5; }
 }
 .buscador { display: flex; gap: 8px; }
 .buscador input { flex: 1; min-height: 52px; font-size: 1.1rem; }
@@ -256,3 +257,25 @@ input, select {
 .ayuda-modal ul { margin: 0 0 18px; padding-left: 22px; }
 .ayuda-modal li { margin: 8px 0; font-size: 1.1rem; line-height: 1.4; }
 .ayuda-modal button { width: 100%; }
+
+/* Pedido: elegir la salsa de la pasta */
+.elegir-salsa { max-width: 560px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.elegir-salsa .salsas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; margin: 12px 0; }
+.elegir-salsa .salsas button { min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.elegir-salsa .salsas small { color: var(--suave); font-weight: 600; }
+
+/* El pedido de la mesa: cantidad grande, nombre claro y botones abajo */
+.titulo-pedido { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cuantas { font-size: 1rem; color: var(--suave); }
+.renglon-pedido { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 12px 8px; border-bottom: 1px solid var(--borde); border-radius: 10px; transition: background-color 0.6s; }
+.renglon-pedido.recien { background: var(--libre-fondo); }
+.cant { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--vino); color: #fff; font-size: 1.5rem; font-weight: 800; }
+.detalle { display: flex; flex-direction: column; gap: 2px; }
+.detalle .nombre { font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+.detalle .nota { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: #fff3c4; color: #6b4e00; font-weight: 700; }
+.detalle .sub { color: var(--suave); font-size: 0.9rem; }
+.subtotal { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.botones-item { grid-column: 2 / -1; display: flex; gap: 8px; }
+.botones-item button { min-height: 48px; min-width: 56px; padding: 0 12px; font-size: 1.3rem; }
+.botones-item .boton-nota { font-size: 1rem; margin-left: auto; }
+.cuenta .total { margin-top: 8px; padding: 14px 12px; border-radius: 12px; background: var(--fondo); }

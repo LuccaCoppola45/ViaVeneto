@@ -157,21 +157,24 @@ public class Pedido {
 	}
 
 	public void agregar(Producto producto, int unidades) {
-		agregar(producto, unidades, false);
+		agregar(producto, unidades, false, null);
+	}
+
+	public void agregar(Producto producto, int unidades, boolean media) {
+		agregar(producto, unidades, media, null);
 	}
 
 	/** Si el producto ya estaba cargado igual (entero o media, sin nota) suma unidades en la misma línea. */
-	public void agregar(Producto producto, int unidades, boolean media) {
+	public void agregar(Producto producto, int unidades, boolean media, Producto salsa) {
 		verificarAbierto();
 		// Si cambia lo consumido, el total acordado ya no vale: se vuelve a acordar al cobrar
 		this.montoAcordado = null;
 		items.stream()
-				.filter(item -> item.getProducto().getId().equals(producto.getId()) && item.isMedia() == media
-						&& item.getNota() == null)
+				.filter(item -> item.esIgualA(producto, media, salsa) && item.getNota() == null)
 				.findFirst()
 				.ifPresentOrElse(
 						item -> item.cambiarCantidad(limitar(item.getCantidad() + unidades)),
-						() -> items.add(new ItemPedido(this, producto, limitar(unidades), media)));
+						() -> items.add(new ItemPedido(this, producto, limitar(unidades), media, salsa)));
 	}
 
 	/**

@@ -18,10 +18,16 @@ public final class CantidadForm {
 			@Min(value = 1, message = "La cantidad tiene que ser 1 o más.")
 			@Max(value = Pedido.MAXIMO_POR_ITEM, message = "Máximo 99 unidades por producto.") int cantidad,
 			/** Media porción (o pizza chica): sale el 70%. Si no viene, es una porción entera. */
-			Boolean media) {
+			Boolean media,
+			/** La salsa elegida para el plato (pastas); null si no lleva. */
+			Long salsaId) {
 
 		public AgregarItem(Long productoId, int cantidad) {
-			this(productoId, cantidad, false);
+			this(productoId, cantidad, false, null);
+		}
+
+		public AgregarItem(Long productoId, int cantidad, Boolean media) {
+			this(productoId, cantidad, media, null);
 		}
 
 		public boolean esMedia() {

@@ -48,17 +48,34 @@ public class ItemPedido {
 	@Column(nullable = false, columnDefinition = "boolean default false not null")
 	private boolean media;
 
+	/** La salsa elegida para el plato (pastas): va en el mismo renglón y suma su precio. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	private Producto salsa;
+
 	/** Pedido especial para la cocina: "sin cebolla", "jugosa"… */
 	@Column(length = LARGO_NOTA)
 	private String nota;
 
-	ItemPedido(Pedido pedido, Producto producto, int cantidad, boolean media) {
+	ItemPedido(Pedido pedido, Producto producto, int cantidad, boolean media, Producto salsa) {
 		this.pedido = pedido;
 		this.producto = producto;
 		this.media = media;
-		this.nombre = media ? recortar("½ " + producto.getNombre()) : producto.getNombre();
-		this.precioUnitario = media ? Plata.porcentaje(producto.getPrecio(), PORCENTAJE_MEDIA) : producto.getPrecio();
+		this.salsa = salsa;
+		String base = (media ? "½ " : "") + producto.getNombre();
+		this.nombre = recortar(salsa == null ? base : base + " con " + salsa.getNombre());
+		BigDecimal precio = media ? Plata.porcentaje(producto.getPrecio(), PORCENTAJE_MEDIA) : producto.getPrecio();
+		this.precioUnitario = salsa == null ? precio : precio.add(salsa.getPrecio());
 		this.cantidad = cantidad;
+	}
+
+	/** Mismo plato, misma porción y misma salsa: se pueden sumar en un renglón. */
+	boolean esIgualA(Producto otroProducto, boolean otraMedia, Producto otraSalsa) {
+		return producto.getId().equals(otroProducto.getId()) && media == otraMedia
+				&& java.util.Objects.equals(salsaId(), otraSalsa == null ? null : otraSalsa.getId());
+	}
+
+	public Long salsaId() {
+		return salsa == null ? null : salsa.getId();
 	}
 
 	private static String recortar(String nombre) {
@@ -70,6 +87,7 @@ public class ItemPedido {
 		this.pedido = original.pedido;
 		this.producto = original.producto;
 		this.media = original.media;
+		this.salsa = original.salsa;
 		this.nombre = original.nombre;
 		this.precioUnitario = original.precioUnitario;
 		this.cantidad = cantidad;
@@ -77,7 +95,7 @@ public class ItemPedido {
 	}
 
 	boolean esDelMismoProducto(ItemPedido otro) {
-		return producto.getId().equals(otro.producto.getId()) && media == otro.media;
+		return esIgualA(otro.producto, otro.media, otro.salsa);
 	}
 
 	boolean tieneNota(String otra) {

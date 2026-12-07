@@ -15,6 +15,7 @@ export const AYUDA = {
     lineas: [
       'Tocá un plato para sumarlo. Cada toque suma uno.',
       'Si la categoría lo permite, el botón "½" de abajo carga media porción (sale el 70%).',
+      'Al tocar una pasta te pregunta con qué salsa: queda todo en un renglón ("Sorrentinos con Bolognesa") con el precio sumado.',
       'Con "🔎 Buscar plato" lo encontrás sin buscar por categoría: no hace falta poner tildes.',
       'Después de agregar un plato aparece "📝 Agregar nota" por unos segundos, para pedidos como "sin cebolla".',
       'En "Pedido" ves todo lo cargado: con − y + cambiás cantidades y con "+ Nota" anotás algo para la cocina.',
@@ -62,6 +63,7 @@ export const AYUDA = {
       'Acá cambiás precios y nombres: tocá el campo, cambialo y apretá Guardar.',
       '"No se vende" lo saca de la pantalla de pedidos sin borrarlo.',
       'En cada categoría: "Media porción" habilita el botón ½ y las flechas ▲ ▼ cambian el orden.',
+      '"Pide salsa" (en Pastas) hace que al cargar se elija la salsa; "Son salsas" marca las categorías que se ofrecen para elegir.',
       'Abajo agregás mesas, las personas que usan el sistema (cada una con su PIN) y conectás el Point.',
     ],
   },

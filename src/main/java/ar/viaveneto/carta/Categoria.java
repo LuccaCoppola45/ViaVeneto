@@ -28,6 +28,14 @@ public class Categoria {
 	@Column(nullable = false, columnDefinition = "boolean default false not null")
 	private boolean mediaPorcion;
 
+	/** Si al cargar uno de sus platos hay que elegir la salsa (las pastas). */
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
+	private boolean pideSalsa;
+
+	/** Si sus productos son las salsas que se ofrecen para elegir. */
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
+	private boolean esSalsa;
+
 	public Categoria(String nombre, int orden) {
 		this.nombre = nombre;
 		this.orden = orden;
@@ -35,6 +43,15 @@ public class Categoria {
 
 	void permitirMediaPorcion(boolean permitir) {
 		this.mediaPorcion = permitir;
+	}
+
+	void ajustarSalsas(Boolean pideSalsa, Boolean esSalsa) {
+		if (pideSalsa != null) {
+			this.pideSalsa = pideSalsa;
+		}
+		if (esSalsa != null) {
+			this.esSalsa = esSalsa;
+		}
 	}
 
 	void ubicarEn(int orden) {

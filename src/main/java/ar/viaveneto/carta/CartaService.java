@@ -37,7 +37,7 @@ public class CartaService {
 				.collect(Collectors.groupingBy(ProductoVista::categoriaId));
 
 		return categorias.findAllByOrderByOrdenAscNombreAsc().stream()
-				.map(c -> new CategoriaVista(c.getId(), c.getNombre(), c.getOrden(), c.isMediaPorcion(),
+				.map(c -> new CategoriaVista(c.getId(), c.getNombre(), c.getOrden(), c.isMediaPorcion(), c.isPideSalsa(), c.isEsSalsa(),
 						productosPorCategoria.getOrDefault(c.getId(), List.of())))
 				.filter(c -> !soloActivos || !c.productos().isEmpty())
 				.toList();
@@ -52,12 +52,16 @@ public class CartaService {
 		}
 		int orden = (int) categorias.count() + 1;
 		Categoria categoria = categorias.save(new Categoria(nombre, orden));
-		return new CategoriaVista(categoria.getId(), categoria.getNombre(), categoria.getOrden(), false, List.of());
+		return new CategoriaVista(categoria.getId(), categoria.getNombre(), categoria.getOrden(), false, false, false, List.of());
 	}
 
 	@Transactional
 	public void ajustarCategoria(Long id, CartaDtos.AjusteCategoria ajuste) {
-		buscarCategoria(id).permitirMediaPorcion(ajuste.mediaPorcion());
+		Categoria categoria = buscarCategoria(id);
+		if (ajuste.mediaPorcion() != null) {
+			categoria.permitirMediaPorcion(ajuste.mediaPorcion());
+		}
+		categoria.ajustarSalsas(ajuste.pideSalsa(), ajuste.esSalsa());
 	}
 
 	/** Sube o baja la categoría un lugar en la pantalla de pedidos. */

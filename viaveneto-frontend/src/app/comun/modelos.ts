@@ -32,6 +32,8 @@ export type ItemPedido = {
   subtotal: number;
   /** Media porción (el nombre ya viene con "½"). */
   media: boolean;
+  /** La salsa elegida (el nombre ya dice "con …"). */
+  salsaId: number | null;
 };
 
 export type MedioPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'RAPPI';
@@ -160,6 +162,10 @@ export type Categoria = {
   orden: number;
   /** Sus platos se pueden pedir en media porción (al 70%). */
   mediaPorcion: boolean;
+  /** Al cargar uno de sus platos se elige la salsa (pastas). */
+  pideSalsa: boolean;
+  /** Sus productos son las salsas para elegir. */
+  esSalsa: boolean;
   productos: Producto[];
 };
 

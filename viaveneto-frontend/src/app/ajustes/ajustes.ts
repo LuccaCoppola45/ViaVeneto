@@ -71,8 +71,21 @@ export class Ajustes {
 
   protected async cambiarMediaPorcion(categoria: Categoria, permitir: boolean) {
     await this.hacer(async () => {
-      await this.api.ajustarCategoria(categoria.id, permitir);
+      await this.api.ajustarCategoria(categoria.id, { mediaPorcion: permitir });
       this.avisos.ok(permitir ? `${categoria.nombre}: se puede pedir media porción` : `${categoria.nombre}: sin media porción`);
+      await this.cargar();
+    });
+  }
+
+  /** Pastas: "pide salsa". Salsas: "son las salsas para elegir". */
+  protected async cambiarSalsa(categoria: Categoria, campo: 'pideSalsa' | 'esSalsa', valor: boolean) {
+    await this.hacer(async () => {
+      await this.api.ajustarCategoria(categoria.id, { [campo]: valor });
+      this.avisos.ok(
+        campo === 'pideSalsa'
+          ? `${categoria.nombre}: ${valor ? 'se elige la salsa al cargar' : 'sin elegir salsa'}`
+          : `${categoria.nombre}: ${valor ? 'aparecen para elegir con las pastas' : 'ya no aparecen para elegir'}`,
+      );
       await this.cargar();
     });
   }

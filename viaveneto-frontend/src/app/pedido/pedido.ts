@@ -12,7 +12,7 @@ import { abrirTicket } from '../ticket/abrir-ticket';
 type Vista = 'carta' | 'cuenta';
 
 /** Lo último que se agregó, para ofrecer ponerle una nota sin ir a "Pedido". */
-type Agregado = { productoId: number; media: boolean; nombre: string };
+type Agregado = { productoId: number; media: boolean; salsaId: number | null; nombre: string };
 
 const SEGUNDOS_PARA_NOTA = 6;
 
@@ -73,6 +73,15 @@ export class PedidoPagina implements OnInit, OnDestroy {
     );
   });
   protected readonly agregadoRecien = signal<Agregado | null>(null);
+  /** Las salsas para elegir con las pastas (productos de las categorías marcadas "Son salsas"). */
+  protected readonly salsas = computed(() =>
+    this.carta()
+      .filter((c) => c.esSalsa)
+      .flatMap((c) => c.productos)
+      // Primero las que no suman nada (fileto, blanca), después por precio
+      .sort((a, b) => a.precio - b.precio || a.nombre.localeCompare(b.nombre)),
+  );
+  protected readonly eligiendoSalsa = signal<{ producto: Producto; media: boolean } | null>(null);
   private temporizadorAgregado?: ReturnType<typeof setTimeout>;
   private readonly cantidadPorProducto = computed(
     () => new Map(this.pedido()?.items.map((i) => [i.productoId, i.cantidad]) ?? []),
@@ -102,19 +111,57 @@ export class PedidoPagina implements OnInit, OnDestroy {
     this.busqueda.set('');
   }
 
+  /** El renglón del plato recién agregado, para resaltarlo un momento en el pedido. */
+  protected readonly recienId = computed(() => {
+    const recien = this.agregadoRecien();
+    return recien ? this.itemDe(recien)?.id ?? null : null;
+  });
+
+  /** En la compu la ruedita del mouse mueve la fila de categorías de costado (si no entran todas). */
+  protected deslizarCategorias(evento: WheelEvent) {
+    const fila = evento.currentTarget as HTMLElement;
+    if (fila.scrollWidth <= fila.clientWidth || Math.abs(evento.deltaX) > Math.abs(evento.deltaY)) return;
+    fila.scrollLeft += evento.deltaY;
+    evento.preventDefault();
+  }
+
   /** La línea del pedido (sin nota) donde quedó el plato que se acaba de agregar. */
   protected itemDe(agregado: Agregado) {
-    return this.pedido()?.items.find((i) => i.productoId === agregado.productoId && i.media === agregado.media && !i.nota);
+    return this.pedido()?.items.find(
+      (i) => i.productoId === agregado.productoId && i.media === agregado.media && i.salsaId === agregado.salsaId && !i.nota,
+    );
   }
 
   protected cantidadDe(producto: Producto) {
     return this.cantidadPorProducto().get(producto.id) ?? 0;
   }
 
-  protected agregar(producto: Producto, media = false) {
-    this.modificar(() => this.api.agregarItem(this.id(), producto.id, 1, media));
+  /** Si es una pasta (su categoría pide salsa) primero se elige la salsa. */
+  protected agregar(producto: Producto, media = false, categoria?: Categoria) {
+    if (categoria?.pideSalsa && this.salsas().length) {
+      this.eligiendoSalsa.set({ producto, media });
+      return;
+    }
+    this.cargarPlato(producto, media, null);
+  }
+
+  protected elegirSalsa(salsaId: number | null) {
+    const eleccion = this.eligiendoSalsa();
+    if (!eleccion) return;
+    this.eligiendoSalsa.set(null);
+    this.cargarPlato(eleccion.producto, eleccion.media, salsaId);
+  }
+
+  private cargarPlato(producto: Producto, media: boolean, salsaId: number | null) {
+    this.modificar(() => this.api.agregarItem(this.id(), producto.id, 1, media, salsaId));
+    const salsa = this.salsas().find((s) => s.id === salsaId);
     clearTimeout(this.temporizadorAgregado);
-    this.agregadoRecien.set({ productoId: producto.id, media, nombre: (media ? '½ ' : '') + producto.nombre });
+    this.agregadoRecien.set({
+      productoId: producto.id,
+      media,
+      salsaId,
+      nombre: (media ? '½ ' : '') + producto.nombre + (salsa ? ` con ${salsa.nombre}` : ''),
+    });
     this.temporizadorAgregado = setTimeout(() => this.agregadoRecien.set(null), SEGUNDOS_PARA_NOTA * 1000);
   }
 

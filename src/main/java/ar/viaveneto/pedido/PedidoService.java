@@ -113,9 +113,13 @@ public class PedidoService {
 		if (form.esMedia() && !producto.getCategoria().isMediaPorcion()) {
 			throw new ReglaNegocioException(producto.getNombre() + " no se sirve en media porción.");
 		}
+		Producto salsa = form.salsaId() == null ? null : salsaPara(producto, form.salsaId());
 		// La media porción descuenta el stock como una entera: mejor que sobre a que falte.
 		stockService.consumir(producto, form.cantidad());
-		pedido.agregar(producto, form.cantidad(), form.esMedia());
+		if (salsa != null) {
+			stockService.consumir(salsa, form.cantidad());
+		}
+		pedido.agregar(producto, form.cantidad(), form.esMedia(), salsa);
 		return guardar(pedido);
 	}
 
@@ -128,9 +132,13 @@ public class PedidoService {
 				.orElseThrow(() -> new NoEncontradoException("Ese producto ya no está en el pedido."));
 		int diferencia = form.cantidad() - item.getCantidad();
 		Producto producto = item.getProducto();
+		Producto salsa = item.getSalsa();
 		pedido.cambiarCantidad(itemId, form.cantidad());
 		// Si suben la cantidad, descuenta; si la bajan o sacan el plato, el stock vuelve.
 		stockService.consumir(producto, diferencia);
+		if (salsa != null) {
+			stockService.consumir(salsa, diferencia);
+		}
 		return guardar(pedido);
 	}
 
@@ -148,7 +156,6 @@ public class PedidoService {
 		return guardar(pedido);
 	}
 
-	/** Registra un pago en el turno de caja abierto (si no hay ninguno, lo abre solo). */
 	@Transactional
 	public PedidoDetalle acordarTotal(Long pedidoId, CantidadForm.TotalAcordado form) {
 		Pedido pedido = paraActualizar(pedidoId);
@@ -167,12 +174,18 @@ public class PedidoService {
 			throw new ReglaNegocioException("Ese pedido se cobró en un turno de caja que ya se cerró: no se puede eliminar.");
 		}
 		if (pedido.getEstado() != EstadoPedido.ANULADO) {
-			pedido.getItems().forEach(item -> stockService.consumir(item.getProducto(), -item.getCantidad()));
+			pedido.getItems().forEach(item -> {
+				stockService.consumir(item.getProducto(), -item.getCantidad());
+				if (item.getSalsa() != null) {
+					stockService.consumir(item.getSalsa(), -item.getCantidad());
+				}
+			});
 		}
 		pedido.eliminar(form == null ? null : form.motivo(), ahora());
 		return guardar(pedido);
 	}
 
+	/** Registra un pago en el turno de caja abierto (si no hay ninguno, lo abre solo). */
 	@Transactional
 	public PedidoDetalle cobrar(Long pedidoId, CantidadForm.Cobro form) {
 		return cobrar(pedidoId, form, null);
@@ -198,6 +211,18 @@ public class PedidoService {
 		Pedido pedido = paraActualizar(pedidoId);
 		pedido.cerrar(ahora());
 		return guardar(pedido);
+	}
+
+	/** La salsa tiene que ser de una categoría de salsas y el plato de una que pida salsa (las pastas). */
+	private Producto salsaPara(Producto plato, Long salsaId) {
+		if (!plato.getCategoria().isPideSalsa()) {
+			throw new ReglaNegocioException(plato.getNombre() + " no lleva salsa para elegir.");
+		}
+		Producto salsa = cartaService.buscarProducto(salsaId);
+		if (!salsa.getCategoria().isEsSalsa() || !salsa.isActivo()) {
+			throw new ReglaNegocioException(salsa.getNombre() + " no está entre las salsas para elegir.");
+		}
+		return salsa;
 	}
 
 	private Usuario usuario(Long usuarioId) {

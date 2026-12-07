@@ -34,6 +34,16 @@
              (change)="cambiarMediaPorcion(categoria, $any($event.target).checked)" />
       Media porción (70%)
     </label>
+    <label class="check">
+      <input type="checkbox" [checked]="categoria.pideSalsa" [disabled]="guardando()"
+             (change)="cambiarSalsa(categoria, 'pideSalsa', $any($event.target).checked)" />
+      Pide salsa
+    </label>
+    <label class="check">
+      <input type="checkbox" [checked]="categoria.esSalsa" [disabled]="guardando()"
+             (change)="cambiarSalsa(categoria, 'esSalsa', $any($event.target).checked)" />
+      Son salsas
+    </label>
     <button [disabled]="primera || guardando()" (click)="moverCategoria(categoria, -1)" [attr.aria-label]="'Subir ' + categoria.nombre">▲</button>
     <button [disabled]="ultima || guardando()" (click)="moverCategoria(categoria, 1)" [attr.aria-label]="'Bajar ' + categoria.nombre">▼</button>
   </div>

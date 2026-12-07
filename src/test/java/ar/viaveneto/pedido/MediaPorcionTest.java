@@ -28,7 +28,7 @@ class MediaPorcionTest {
 	@Test
 	void laMediaSaleElSetentaPorCientoYVaEnSuPropiaLinea() {
 		CategoriaVista pastas = categoria("Pastas");
-		cartaService.ajustarCategoria(pastas.id(), new AjusteCategoria(true));
+		cartaService.ajustarCategoria(pastas.id(), new AjusteCategoria(true, null, null));
 		ProductoVista sorrentinos = pastas.productos().getFirst();
 		PedidoDetalle pedido = pedidoService.abrirMesa(mesaService.listar().getFirst().id());
 

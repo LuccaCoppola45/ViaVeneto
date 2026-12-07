@@ -50,7 +50,7 @@
           @if (busqueda()) { <button (click)="busqueda.set('')" aria-label="Borrar la búsqueda">✕</button> }
         </div>
         @if (!buscando()) {
-          <div class="categorias" aria-label="Categorías (deslizá para ver más)">
+          <div class="categorias" aria-label="Categorías" (wheel)="deslizarCategorias($event)">
             @for (categoria of carta(); track categoria.id) {
               <button [class.elegido]="categoria.id === categoriaElegida()?.id" (click)="elegirCategoria(categoria.id)">
                 {{ categoria.nombre }}
@@ -72,7 +72,7 @@
           @let producto = visible.producto;
           <div class="producto-caja">
           <button class="producto" [class.agotado]="producto.disponible === 0" [disabled]="!abierto() || producto.disponible === 0"
-                  (click)="agregar(producto)">
+                  (click)="agregar(producto, false, visible.categoria)">
             <span class="nombre">{{ producto.nombre }}</span>
             @if (buscando()) { <span class="de-categoria">{{ visible.categoria.nombre }}</span> }
             <span class="precio">{{ producto.precio | plata }}</span>
@@ -86,7 +86,7 @@
             }
           </button>
           @if (visible.categoria.mediaPorcion) {
-            <button class="media" [disabled]="!abierto() || producto.disponible === 0" (click)="agregar(producto, true)"
+            <button class="media" [disabled]="!abierto() || producto.disponible === 0" (click)="agregar(producto, true, visible.categoria)"
                     [attr.aria-label]="'Media porción de ' + producto.nombre">
               ½ · {{ precioMedia(producto) | plata }}
             </button>
@@ -99,33 +99,36 @@
     </section>
 
     <section class="cuenta tarjeta" aria-label="Pedido de la mesa">
-      <h2>Pedido</h2>
+      <h2 class="titulo-pedido">
+        Lo que pidió {{ sinMesa() ? 'el cliente' : 'la mesa' }}
+        @if (unidades()) { <span class="cuantas">{{ unidades() }} {{ unidades() === 1 ? 'cosa' : 'cosas' }}</span> }
+      </h2>
       @for (item of pedido()!.items; track item.id) {
-        <div class="item">
-          <div class="item-texto">
+        <div class="renglon-pedido" [class.recien]="item.id === recienId()">
+          <span class="cant" [attr.aria-label]="item.cantidad + ' de'">{{ item.cantidad }}</span>
+          <div class="detalle">
             <span class="nombre">{{ item.nombre }}</span>
             @if (item.nota) { <span class="nota">📝 {{ item.nota }}</span> }
-            <span class="sub">{{ item.precioUnitario | plata }} c/u</span>
-            @if (abierto()) {
-              <button class="boton-nota" (click)="abrirNota(item)">{{ item.nota ? 'Cambiar nota' : '+ Nota' }}</button>
-            }
-          </div>
-          <div class="cantidad">
-            <button [disabled]="!abierto()" (click)="cambiar(item, -1)" [attr.aria-label]="'Sacar uno de ' + item.nombre">−</button>
-            <span class="numero">{{ item.cantidad }}</span>
-            <button [disabled]="!abierto()" (click)="cambiar(item, 1)" [attr.aria-label]="'Sumar uno de ' + item.nombre">+</button>
+            <span class="sub">{{ item.precioUnitario | plata }} cada uno</span>
           </div>
           <span class="subtotal">{{ item.subtotal | plata }}</span>
+          @if (abierto()) {
+            <div class="botones-item">
+              <button (click)="cambiar(item, -1)" [attr.aria-label]="'Sacar uno de ' + item.nombre">−</button>
+              <button (click)="cambiar(item, 1)" [attr.aria-label]="'Sumar uno de ' + item.nombre">+</button>
+              <button class="boton-nota" (click)="abrirNota(item)">{{ item.nota ? '📝 Cambiar nota' : '📝 Nota' }}</button>
+            </div>
+          }
         </div>
       } @empty {
-        <p class="vacio">Todavía no se cargó nada. Tocá los productos para agregarlos.</p>
+        <p class="vacio">Todavía no se cargó nada.<br />Tocá los platos de la izquierda para agregarlos.</p>
       }
       @if (pedido()!.descuento) {
         <div class="linea-total"><span>Subtotal</span><span>{{ pedido()!.subtotal | plata }}</span></div>
         <div class="linea-total"><span>{{ pedido()!.montoAcordado !== null ? 'Descuento (total a elección)' : 'Descuento ' + pedido()!.descuentoPorcentaje + '%' }}</span><span>− {{ pedido()!.descuento | plata }}</span></div>
       }
       <div class="total">
-        <span>Total</span>
+        <span>Total a cobrar</span>
         <span>{{ pedido()!.total | plata }}</span>
       </div>
       @if (pedido()!.pagado && abierto()) {
@@ -198,6 +201,26 @@
       @if (item.nota) {
         <button class="sacar-nota" (click)="textoNota.set(''); guardarNota(item, false)">Sacar la nota</button>
       }
+    </div>
+  </div>
+}
+
+@if (eligiendoSalsa(); as eleccion) {
+  <div class="fondo-modal" (click)="eligiendoSalsa.set(null)">
+    <div class="modal elegir-salsa" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <p><strong>{{ eleccion.media ? '½ ' : '' }}{{ eleccion.producto.nombre }}: ¿con qué salsa?</strong></p>
+      <div class="salsas">
+        @for (salsa of salsas(); track salsa.id) {
+          <button (click)="elegirSalsa(salsa.id)" [disabled]="salsa.disponible === 0">
+            <span>{{ salsa.nombre }}</span>
+            <small>{{ salsa.precio ? '+ ' + (salsa.precio | plata) : 'sin cargo' }}</small>
+          </button>
+        }
+      </div>
+      <div class="acciones">
+        <button (click)="eligiendoSalsa.set(null)">Cancelar</button>
+        <button (click)="elegirSalsa(null)">Sin salsa</button>
+      </div>
     </div>
   </div>
 }
